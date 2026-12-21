@@ -1,0 +1,243 @@
+# Checks each service this channel uses, without printing any secret.
+# Adapted from the AI Lingo repository. Run it from the Actions tab after adding secrets.
+name: Check service connections
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    # Only people with write access can start a manual run. (AI Lingo also checked the repo owner, which never matches in an organization.)
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check Gemini API key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$GEMINI_API_KEY" ]]; then
+            echo "::error::GEMINI_API_KEY is missing from GitHub Actions repository secrets."
+            exit 1
+          fi
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          # Report only the HTTP status; never the key or a response body.
+          if ! status=$(curl --silent --max-time 15 --header "x-goog-api-key: $GEMINI_API_KEY" \
+            --output "$response" --write-out '%{http_code}' "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"); then
+            echo "::error::Gemini could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            echo "::error::Gemini returned HTTP $status. Check that GEMINI_API_KEY was copied whole from aistudio.google.com/apikey."
+            exit 1
+          fi
+          echo "Gemini key works."
+
+      - name: Check Cloudinary authentication
+        if: ${{ !cancelled() }}
+        env:
+          CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        shell: bash
+        run: |
+          if [[ -z "$CLOUD_NAME$API_KEY$API_SECRET" ]]; then
+            echo "Cloudinary is not set up yet; skipped."
+            exit 0
+          fi
+          if [[ ! "$CLOUD_NAME" =~ ^[A-Za-z0-9_-]+$ || -z "$API_KEY" || -z "$API_SECRET" ]]; then
+            echo "::error::Check the three Cloudinary repository secrets."
+            exit 1
+          fi
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          if ! status=$(curl --silent --max-time 15 --user "$API_KEY:$API_SECRET" \
+            --output "$response" --write-out '%{http_code}' "https://api.cloudinary.com/v1_1/$CLOUD_NAME/ping"); then
+            echo "::error::Cloudinary could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            echo "::error::Cloudinary returned HTTP $status. Check the cloud name, key pair and API access."
+            exit 1
+          fi
+          if ! jq -e '.status == "ok"' "$response" >/dev/null 2>&1; then
+            echo "::error::Cloudinary returned an unexpected ping response."
+            exit 1
+          fi
+          echo "Cloudinary authenticated."
+
+      - name: Check Instagram account and publishing quota
+        if: ${{ !cancelled() }}
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          EXPECTED_HANDLE: ${{ vars.IG_HANDLE }}
+        shell: bash
+        run: |
+          if [[ -z "$ACCESS_TOKEN$ACCOUNT_ID" ]]; then
+            echo "Instagram is not set up yet; skipped."
+            exit 0
+          fi
+          if [[ -z "$ACCESS_TOKEN" ]]; then
+            echo "::error::IG_ACCESS_TOKEN is missing from GitHub Actions repository secrets."
+            exit 1
+          fi
+          if [[ "$ACCESS_TOKEN" =~ ^[0-9]+$ ]]; then
+            echo "::error::IG_ACCESS_TOKEN contains only digits, so it holds an ID, not an access token. Put the access token in IG_ACCESS_TOKEN and the account ID in IG_USER_ID."
+            exit 1
+          fi
+          if [[ "$ACCESS_TOKEN" =~ [[:space:]] ]]; then
+            echo "::error::IG_ACCESS_TOKEN contains a space or line break. Paste the token again with nothing before or after it."
+            exit 1
+          fi
+          if [[ ! "$ACCOUNT_ID" =~ ^[0-9]+$ || ! "$API_VERSION" =~ ^v[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Check IG_USER_ID and IG_API_VERSION."
+            exit 1
+          fi
+          expected="$EXPECTED_HANDLE"
+          if [[ ! "$expected" =~ ^[A-Za-z0-9._]+$ ]]; then
+            echo "::error::Set the repository variable IG_HANDLE to the channel's Instagram handle, without the @."
+            exit 1
+          fi
+          host="https://graph.facebook.com/$API_VERSION"
+          base="$host/$ACCOUNT_ID"
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          # Report only Meta's HTTP status, numeric error codes and public @handles; never the token or a response body.
+          meta_get() {
+            if ! meta_status=$(curl --silent --max-time 15 --oauth2-bearer "$ACCESS_TOKEN" \
+              --output "$response" --write-out '%{http_code}' "$1"); then
+              echo "::error::Meta could not be reached."
+              exit 1
+            fi
+            [[ "$meta_status" == "200" ]]
+          }
+          handle() {
+            jq -r '.username // "" | gsub("[^A-Za-z0-9._]"; "")' "$response" 2>/dev/null || true
+          }
+          meta_error() {
+            local subcode hint
+            meta_code=$(jq -r '.error.code // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
+            subcode=$(jq -r '.error.error_subcode // "none" | tostring | gsub("[^0-9a-z]"; "")' "$response" 2>/dev/null || echo unreadable)
+            case "$meta_code" in
+              190) hint="Meta rejected IG_ACCESS_TOKEN: it is invalid, expired, cut short when copied, or not a Unified Login token." ;;
+              100) hint="Meta could not load IG_USER_ID with this token." ;;
+              10|2[0-9][0-9]) hint="The token lacks a required permission (instagram_basic or instagram_content_publish)." ;;
+              *) hint="Check IG_USER_ID and IG_ACCESS_TOKEN." ;;
+            esac
+            echo "::error::Meta returned HTTP $meta_status, error code $meta_code, subcode $subcode. $hint"
+          }
+          # Show which Instagram accounts the token may use, so the right IG_USER_ID is clear.
+          list_token_accounts() {
+            local ids id name found=""
+            if ! meta_get "$host/me/assigned_instagram_accounts"; then
+              echo "::warning::Meta did not list the Instagram accounts shared with this token."
+              return 0
+            fi
+            ids=$(jq -r '.data[]?.id | tostring | select(test("^[0-9]+$"))' "$response" 2>/dev/null || true)
+            if [[ -z "$ids" ]]; then
+              echo "::warning::Meta listed no Instagram account for this token. Generate the token again and share @$expected."
+              return 0
+            fi
+            for id in $ids; do
+              meta_get "$host/$id?fields=username" || continue
+              name=$(handle)
+              if [[ "$name" == "$expected" ]]; then
+                echo "::notice::This token can use @$expected, whose Instagram account ID is $id. Save exactly that number as the IG_USER_ID secret."
+                found=1
+              else
+                echo "::notice::This token can also use @${name:-unknown}."
+              fi
+            done
+            [[ -n "$found" ]] || echo "::warning::No Instagram account shared with this token is @$expected. Generate the token again for @$expected."
+          }
+          if ! meta_get "$base?fields=id,username"; then
+            meta_error
+            if [[ "$meta_code" == "190" ]]; then
+              if meta_get "https://graph.instagram.com/$API_VERSION/me?fields=user_id,username"; then
+                echo "::error::IG_ACCESS_TOKEN is an Instagram Login token for @$(handle), which works only on graph.instagram.com. Generate a token under API setup with Unified login instead."
+              fi
+            else
+              list_token_accounts
+            fi
+            exit 1
+          fi
+          if ! jq -e --arg id "$ACCOUNT_ID" '.id == $id' "$response" >/dev/null 2>&1; then
+            echo "::error::Meta returned a different account ID. Check IG_USER_ID."
+            exit 1
+          fi
+          username=$(handle)
+          if [[ "$username" != "$expected" ]]; then
+            echo "::error::IG_USER_ID and IG_ACCESS_TOKEN belong to @${username:-unknown}, not @$expected."
+            list_token_accounts
+            exit 1
+          fi
+          if ! meta_get "$base/content_publishing_limit?fields=quota_usage"; then
+            meta_error
+            exit 1
+          fi
+          if ! jq -e '(.data[0].quota_usage | type) == "number"' "$response" >/dev/null 2>&1; then
+            echo "::error::Meta did not return the publishing quota. Check the publishing permission for this account."
+            exit 1
+          fi
+          echo "Instagram confirmed @$username and returned its publishing quota."
+
+      - name: Check YouTube sign-in
+        if: ${{ !cancelled() }}
+        env:
+          CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$CLIENT_ID$CLIENT_SECRET$REFRESH_TOKEN" ]]; then
+            echo "YouTube is not set up yet; skipped."
+            exit 0
+          fi
+          if [[ -z "$CLIENT_ID" || -z "$CLIENT_SECRET" || -z "$REFRESH_TOKEN" ]]; then
+            echo "::error::Add all three YouTube secrets: YT_CLIENT_ID, YT_CLIENT_SECRET and YT_REFRESH_TOKEN."
+            exit 1
+          fi
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          # Report only HTTP statuses and Google's error name; never a token or a response body.
+          if ! status=$(curl --silent --max-time 15 --output "$response" --write-out '%{http_code}' \
+            --data-urlencode "client_id=$CLIENT_ID" --data-urlencode "client_secret=$CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" --data-urlencode "grant_type=refresh_token" \
+            https://oauth2.googleapis.com/token); then
+            echo "::error::Google could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            reason=$(jq -r '.error // "unknown" | tostring | gsub("[^a-z_]"; "")' "$response" 2>/dev/null || echo unreadable)
+            echo "::error::Google refused the YouTube sign-in (HTTP $status, $reason). invalid_grant usually means the refresh token expired or was revoked: publish the OAuth consent screen to production and make a new token."
+            exit 1
+          fi
+          token=$(jq -r '.access_token // empty' "$response")
+          echo "::add-mask::$token"
+          # Google adds refresh_token_expires_in when the sign-in is time-limited, as it is for an app left in Testing.
+          lifetime=$(jq -r '.refresh_token_expires_in // empty | numbers | floor' "$response" 2>/dev/null || true)
+          if [[ -n "$lifetime" ]]; then
+            echo "::warning::Google says this YouTube sign-in ends in $(( lifetime / 86400 )) days ($(( lifetime / 3600 )) hours). The app is probably still in Testing: on Google Auth Platform > Audience press Publish app, wait a few hours, then make a new refresh token."
+          else
+            echo "Google gave no end date for this YouTube sign-in, so it lasts until it is revoked or unused for six months."
+          fi
+          if ! status=$(curl --silent --max-time 15 --oauth2-bearer "$token" --output "$response" --write-out '%{http_code}' \
+            'https://www.googleapis.com/youtube/v3/channels?part=id&mine=true'); then
+            echo "::error::YouTube could not be reached."
+            exit 1
+          fi
+          if [[ "$status" != "200" ]]; then
+            echo "::error::YouTube returned HTTP $status. Check that the YouTube Data API v3 is enabled in the Google Cloud project."
+            exit 1
+          fi
+          if ! jq -e '(.items | length) > 0' "$response" >/dev/null 2>&1; then
+            echo "::error::This sign-in has no YouTube channel. Sign in with the account that owns the channel when you make the refresh token."
+            exit 1
+          fi
+          echo "YouTube sign-in works and has a channel."

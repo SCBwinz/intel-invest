@@ -1,0 +1,11 @@
+# Channel settings for Intel Invest (global markets news).
+brand_name: ""
+instagram_handle: ""
+youtube_handle: ""
+audience: Indian retail investors following global markets
+formats:
+  daily_reel: 30 seconds, one market move and why it happened, with sources
+rules:
+  - News and education only. No buy, sell or target-price calls, no stock tips (SEBI rules on investment advice).
+  - Name the source and date of every number.
+  - Add "Not investment advice" in the caption.
