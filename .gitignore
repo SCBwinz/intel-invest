@@ -1,0 +1,12 @@
+# Real keys never go in git
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+client_secret*.json
+token*.json
+# Build output
+output/
+__pycache__/
+*.pyc
