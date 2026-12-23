@@ -35,7 +35,7 @@ jobs:
             echo "::error::Gemini returned HTTP $status. Check that GEMINI_API_KEY was copied whole from aistudio.google.com/apikey."
             exit 1
           fi
-          echo "Gemini key works."
+          echo "::notice::Gemini key works."
 
       - name: Check Cloudinary authentication
         if: ${{ !cancelled() }}
@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$CLOUD_NAME$API_KEY$API_SECRET" ]]; then
-            echo "Cloudinary is not set up yet; skipped."
+            echo "::notice::Cloudinary is not set up yet; skipped."
             exit 0
           fi
           if [[ ! "$CLOUD_NAME" =~ ^[A-Za-z0-9_-]+$ || -z "$API_KEY" || -z "$API_SECRET" ]]; then
@@ -68,7 +68,7 @@ jobs:
             echo "::error::Cloudinary returned an unexpected ping response."
             exit 1
           fi
-          echo "Cloudinary authenticated."
+          echo "::notice::Cloudinary authenticated."
 
       - name: Check Instagram account and publishing quota
         if: ${{ !cancelled() }}
@@ -82,7 +82,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$ACCESS_TOKEN$ACCOUNT_ID" ]]; then
-            echo "Instagram is not set up yet; skipped."
+            echo "::notice::Instagram is not set up yet; skipped."
             exit 0
           fi
           if [[ -z "$ACCESS_TOKEN" ]]; then
@@ -195,7 +195,7 @@ jobs:
             echo "::error::Meta did not return the publishing quota. Check the publishing permission for this account."
             exit 1
           fi
-          echo "Instagram confirmed @$username and returned its publishing quota."
+          echo "::notice::Instagram confirmed @$username and returned its publishing quota."
 
       - name: Check YouTube sign-in
         if: ${{ !cancelled() }}
@@ -206,7 +206,7 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$CLIENT_ID$CLIENT_SECRET$REFRESH_TOKEN" ]]; then
-            echo "YouTube is not set up yet; skipped."
+            echo "::notice::YouTube is not set up yet; skipped."
             exit 0
           fi
           if [[ -z "$CLIENT_ID" || -z "$CLIENT_SECRET" || -z "$REFRESH_TOKEN" ]]; then
@@ -250,4 +250,4 @@ jobs:
             echo "::error::This sign-in has no YouTube channel. Sign in with the account that owns the channel when you make the refresh token."
             exit 1
           fi
-          echo "YouTube sign-in works and has a channel."
+          echo "::notice::YouTube sign-in works and has a channel."
