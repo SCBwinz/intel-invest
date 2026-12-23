@@ -76,7 +76,9 @@ jobs:
           ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
           ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
-          EXPECTED_HANDLE: ${{ vars.IG_HANDLE }}
+          # The handle is public, so it may be saved as a variable or, by mistake, as a secret.
+          EXPECTED_HANDLE: ${{ vars.IG_HANDLE || secrets.IG_HANDLE }}
+          HANDLE_IS_SECRET: ${{ vars.IG_HANDLE == '' && secrets.IG_HANDLE != '' }}
         shell: bash
         run: |
           if [[ -z "$ACCESS_TOKEN$ACCOUNT_ID" ]]; then
@@ -99,9 +101,15 @@ jobs:
             echo "::error::Check IG_USER_ID and IG_API_VERSION."
             exit 1
           fi
-          expected="$EXPECTED_HANDLE"
-          if [[ ! "$expected" =~ ^[A-Za-z0-9._]+$ ]]; then
-            echo "::error::Set the repository variable IG_HANDLE to the channel's Instagram handle, without the @."
+          # Tolerate a leading @, spaces and capitals; Instagram handles are letters, digits, dots and underscores.
+          expected=$(printf '%s' "$EXPECTED_HANDLE" | tr -d '[:space:]' | sed 's/^@//' | tr '[:upper:]' '[:lower:]')
+          if [[ "$HANDLE_IS_SECRET" == "true" ]]; then
+            echo "::notice::IG_HANDLE is saved as a secret. It works, but it belongs under Variables, because the handle is public."
+          fi
+          if [[ -z "$expected" ]]; then
+            echo "::warning::IG_HANDLE is not set, so the check can't confirm the account is the channel's. It will show the handle it finds."
+          elif [[ ! "$expected" =~ ^[a-z0-9._]{1,30}$ ]]; then
+            echo "::error::IG_HANDLE has characters an Instagram handle can't have. Save only the handle, for example perpetualhappiness, under Settings > Secrets and variables > Actions > Variables."
             exit 1
           fi
           host="https://graph.facebook.com/$API_VERSION"
@@ -147,7 +155,7 @@ jobs:
             for id in $ids; do
               meta_get "$host/$id?fields=username" || continue
               name=$(handle)
-              if [[ "$name" == "$expected" ]]; then
+              if [[ -n "$expected" && "${name,,}" == "$expected" ]]; then
                 echo "::notice::This token can use @$expected, whose Instagram account ID is $id. Save exactly that number as the IG_USER_ID secret."
                 found=1
               else
@@ -172,7 +180,9 @@ jobs:
             exit 1
           fi
           username=$(handle)
-          if [[ "$username" != "$expected" ]]; then
+          if [[ -z "$expected" ]]; then
+            echo "::notice::IG_USER_ID and IG_ACCESS_TOKEN reach @${username:-unknown}. If that is the channel, save it as the variable IG_HANDLE."
+          elif [[ "${username,,}" != "$expected" ]]; then
             echo "::error::IG_USER_ID and IG_ACCESS_TOKEN belong to @${username:-unknown}, not @$expected."
             list_token_accounts
             exit 1
