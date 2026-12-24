@@ -2,7 +2,7 @@
 import copy, datetime as dt, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import money, news, reel, rules, trends
+import money, news, reel, rules, sums, trends
 
 D = dt.date
 POINTS = [(D(2026, 12, 14), 4.86), (D(2026, 12, 15), 4.84), (D(2026, 12, 16), 4.90), (D(2026, 12, 17), 4.99), (D(2026, 12, 18), 4.98), (D(2026, 12, 21), 5.02), (D(2026, 12, 22), 5.02), (D(2026, 12, 23), 5.03)]
@@ -245,6 +245,43 @@ class Trends(unittest.TestCase):
             self.assertTrue(r['url'].startswith('https://') and r['domain'] in r['url'] and len(r['quote']) > 20, r)
         for r in trends.KEPT['foreign_investors']: self.assertEqual(r['crore'] > 0, r['shown'].startswith('+'))
         self.assertTrue(set(trends.KEPT['rupee_forecast']) >= {'whose', 'publisher', 'url', 'published', 'read_on', 'good_until', 'points'})
+
+
+class Question(unittest.TestCase):
+    """A question Reel: three or four scenes, a question first, and sums done by code."""
+    def setUp(self):
+        self.facts = [{**f, 'id': n} for n, f in enumerate(sums.facts({'loan': 100000, 'rate': 10, 'years': 3}, D(2026, 12, 25)), 1)]
+        self.data = {**DATA, 'edition': 'question'}
+        self.d = {'story': 'Is a 10% flat loan really 10%?', 'caption_hook': "A 10% flat rate isn't 10%", 'caption': 'On this loan it is about 17.9% on the amount still owed.', 'scenes': [
+            {'heading': 'Is a 10% bike loan really 10%?', 'body': 'The same payments, said in two ways', 'narration': 'Is a 10 percent bike loan really 10 percent? Not if that is a flat rate.', 'facts': [3],
+             'visual': {'type': 'bars', 'unit': '%', 'bars': [{'label': 'Flat rate', 'value': 10}, {'label': 'On what you still owe', 'value': 17.9}]}},
+            {'heading': 'A flat rate forgets what you repaid', 'body': 'Interest over 3 years, at 10%', 'narration': 'A flat rate charges interest on the whole loan to the end, even when half is paid back. A reducing rate charges only what you still owe.', 'facts': [1, 2],
+             'visual': {'type': 'bars', 'unit': '₹', 'bars': [{'label': 'Flat rate', 'value': 30000}, {'label': 'Reducing rate', 'value': 16162}]}},
+            {'heading': 'The question that settles it', 'body': 'Flat rate, or reducing balance?', 'narration': 'So one question tells you what a loan costs: is this rate flat or reducing? ' + rules.SPOKEN, 'facts': [3],
+             'visual': {'type': 'number', 'value': '17.9%', 'label': 'What 10% flat means on this loan'}}]}
+
+    def found(self): return ' '.join(reel.problems(self.d, self.facts, self.data))
+    def test_a_good_one_passes_and_keeps_two_weeks(self):
+        self.assertEqual(self.found(), ''); out = reel.finish(self.d, self.facts, self.data)
+        self.assertEqual((out['edition'], out['good_days']), ('question', 14)); self.assertIn('our own sum', out['caption'])
+
+    def test_one_that_rests_on_a_daily_figure_does_not_keep(self):
+        self.d['scenes'][2]['facts'] = [3, 9]
+        self.assertEqual(reel.finish(self.d, self.facts + [{**FACTS[0], 'id': 9}], self.data)['good_days'], reel.MAX_AGE_DAYS)
+
+    def test_it_must_open_on_a_question_and_stay_short(self):
+        self.d['scenes'][0]['heading'] = 'A loan at 10% flat'; self.assertIn('open on a question', self.found())
+        self.d['scenes'][1]['narration'] += ' That is why the same words can hide two very different loans, and why the monthly payment is the same.'; self.assertIn('words in all', self.found())
+
+    def test_a_figure_no_sum_gives_is_refused(self):
+        self.d['scenes'][2]['visual']['value'] = '18.5%'; self.assertIn('18.5', self.found())
+
+    def test_the_sums_are_right(self):
+        x = sums.flat_or_reducing(100000, 10, 3)
+        self.assertEqual((x['flat_interest'], x['flat_monthly'], x['reducing_monthly'], x['true_rate']), (30000, 3611, 3227, 17.9))
+        owed, rate = 100000., sums.true_rate(100000, 130000 / 36, 36) / 1200   # paying it down month by month ends at nothing owed
+        for _ in range(36): owed = owed * (1 + rate) - 130000 / 36
+        self.assertAlmostEqual(owed, 0, places=2); self.assertEqual(sums.rupees(1234567), '12,34,567')
 
 
 if __name__ == '__main__':

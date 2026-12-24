@@ -17,7 +17,7 @@ Macro news as a 40 to 55 second Reel, seen from India, with Money Flow's reading
 - **While this repository is public**, a draft is locked before it is saved, so nobody can see it before it is approved. Make a key pair with `openssl req -x509 -newkey rsa:3072 -nodes -days 7 -subj /CN=reviewer -keyout key.pem -out seal.pem`, paste `base64 -w0 seal.pem` in the **seal** box, and open the result with `openssl cms -decrypt -inform DER -in draft.sealed -inkey key.pem -out draft.tgz`. Keep `key.pem` out of this repository. In a private repository none of this is needed: drafts are saved open in the `previews` branch.
 - To change a draft, give its `script.json` in **draft** (or, in a private repository, its run ID in **revise_run**) and either plain-words **changes** or exact **edits**, such as `3 voice: ... || 4 heading: ... || caption: ...`.
 - A whole script can be brought in **script** as JSON: `sources` (a publisher from `channel.yml` with its `url`, or a publisher from `money.py` with its `series`), `facts` (source number, quote, claim), then `story`, `caption_hook`, `caption` and five `scenes` that list their facts by number.
-- To post an approved draft, put its `reel.mp4`, `cover.jpg`, `caption.txt` and `script.json` in `approved/<run ID>/` on the `approved` branch, then run **Publish approved Reel** with that run ID and the video's SHA-256. It works only when `ENABLE_PUBLISH` is `true`. It refuses any other video, a draft over 4 days old, a second post on the same day and a video that is already posted.
+- To post an approved draft, put its `reel.mp4`, `cover.jpg`, `caption.txt` and `script.json` in `approved/<run ID>/` on the `approved` branch, then run **Publish approved Reel** with that run ID and the video's SHA-256. It works only when `ENABLE_PUBLISH` is `true`. It refuses any other video, a draft over 4 days old (14 for a question Reel that rests on no daily figure), a second post on the same day and a video that is already posted.
 - **Check sources** shows which feeds and figures can be read. **Check service connections** tests the keys. **Show latest Instagram post** only reads.
 
 ## The trends edition
@@ -27,6 +27,15 @@ Pick **trends** under **edition** in Make Reel. It draws the Federal Reserve's r
 `trends.yml` needs a hand on two occasions: when a month ends (the new monthly total for foreign investors, with a news report to quote) and when the RBI publishes its survey, every two months. Out-of-date entries are left out of the video, not shown as new.
 
 When Gemini's free requests are used up, the secret `OPENROUTER_API_KEY` (optional) lets OpenRouter's free models write and check instead.
+
+## Question Reels
+
+A question Reel answers one everyday money question in 20 to 30 seconds, and its first frame already shows the finished picture. Its script is written ahead and brought in **script**, with `"edition": "question"`: three or four `scenes`, 56 to 70 spoken words in all, the first heading and first spoken sentence each a question. Besides `sources` and `facts`, it can carry:
+
+- `"sum": {"loan": 100000, "rate": 10, "years": 3}`, a loan worked out by `sums.py` at a flat and at a reducing rate. It gives the facts `sum_flat`, `sum_reducing`, `sum_true` and `sum_extra`.
+- `"charts": true`, for the trend charts and their facts (`fed`, `rupee`, `rupee_close` and so on). A scene then shows `{"type": "trend", "trend": "rupee"}`.
+
+Give each fact a `ref`, a short name, and list facts in a scene by that name. Add `"dated": true` to a fact that goes out of date in days. A page that shows no date of its own is marked with the day it was read.
 
 ## Settings
 

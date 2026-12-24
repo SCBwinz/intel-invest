@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import rules
 from align import scene_cuts, word_times
 from money import SERIES
+from sums import rupees
 
 W, H, FPS = 1080, 1920, 30
 FONT = Path(__file__).with_name('assets') / 'fonts' / 'AnekLatin.ttf'
@@ -202,7 +203,9 @@ class Card:
             self.box(60, y + 56, 690, y + 56 + thick, 12, mix(CREAM, INK, .07))
             self.box(60, y + 56, 60 + max(24, 630 * b['value'] / top * k), y + 56 + thick, 12, OUT if best else mix(IN, CREAM, .25))
             num = f'{b["value"]:.{0 if float(b["value"]).is_integer() else len(str(b["value"]).split(".")[1])}f}'
-            self.text(716, y + 58 + thick / 2, num + ('' if unit.startswith('%') or not unit else ' ') + unit, 58 if len(num + unit) < 7 else 36, 800, INK, 'lm')
+            if unit == '₹': num, tail = '₹' + rupees(b['value']), ''
+            else: tail = ('' if unit.startswith('%') or not unit else ' ') + unit
+            self.text(716, y + 58 + thick / 2, num + tail, 58 if len(num + tail) < 7 else 46 if unit == '₹' else 36, 800, INK, 'lm')
 
     def draw_timeline(self, t):
         pts = self.v['points']; n = len(pts); big = {2: 1.35, 3: 1.15}.get(n, 1.)
@@ -418,7 +421,8 @@ class Reel:
 
     def frame(self, t, scene, words, group):
         since = t - self.cuts[scene]
-        img = self.compose(t, scene, self.pages[scene], self.cards[scene].image(since), since)
+        shown = since + 9 if not scene and self.d.get('edition') == 'question' else since   # a question Reel opens on its finished picture
+        img = self.compose(t, scene, self.pages[scene], self.cards[scene].image(shown), since)
         self.bars_on_top(img, t)
         if group: self.caption(img, words, group, t)
         return img
