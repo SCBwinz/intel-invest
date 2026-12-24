@@ -20,6 +20,14 @@ Macro news as a 40 to 55 second Reel, seen from India, with Money Flow's reading
 - To post an approved draft, put its `reel.mp4`, `cover.jpg`, `caption.txt` and `script.json` in `approved/<run ID>/` on the `approved` branch, then run **Publish approved Reel** with that run ID and the video's SHA-256. It works only when `ENABLE_PUBLISH` is `true`. It refuses any other video, a draft over 4 days old, a second post on the same day and a video that is already posted.
 - **Check sources** shows which feeds and figures can be read. **Check service connections** tests the keys. **Show latest Instagram post** only reads.
 
+## The trends edition
+
+Pick **trends** under **edition** in Make Reel. It draws the Federal Reserve's rate, the rupee and foreign investors' money in Indian shares as charts of five actual points each. The Fed's and the rupee's charts carry a published forecast in a shaded part: the Fed officials' own, and the RBI survey's. No consensus is published for foreign money, so its chart has none. An AI summary then says what such trends usually mean for each kind of asset, leaning on the research and regulators' lines in `trends.yml`, and always as what usually happens.
+
+`trends.yml` needs a hand on two occasions: when a month ends (the new monthly total for foreign investors, with a news report to quote) and when the RBI publishes its survey, every two months. Out-of-date entries are left out of the video, not shown as new.
+
+When Gemini's free requests are used up, the secret `OPENROUTER_API_KEY` (optional) lets OpenRouter's free models write and check instead.
+
 ## Settings
 
 - Name on the videos, hashtags, voice, topics and feeds: `channel.yml`. The rules on wording, and the disclaimer: `rules.py`.
