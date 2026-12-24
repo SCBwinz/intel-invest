@@ -125,6 +125,7 @@ def check(audio, script, words=None):
     whole = difflib.SequenceMatcher(None, want, got, autojunk=False).ratio() if got else 0
     if whole < .85: return f'only {whole:.0%} of the script was heard', 'by listening'
     if len(skipped(want, got)) > 14: return f'words are missing near "{skipped(want, got)[:40]}"', 'by listening'
+    if len(more := skipped(got, want)) > 22: return f'it says something twice, or not in the script, near "{more[:40]}"', 'by listening'   # a voice model once read the last line twice
     if not words and not last_word_heard(script, heard): return f'its last word, "{script.split()[-1]}", was not heard', 'by listening'
     return '', f'by listening, {whole:.0%} alike, ending "... {heard[-80:]}"'
 
