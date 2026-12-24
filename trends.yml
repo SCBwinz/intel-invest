@@ -45,3 +45,9 @@ background:
      claim: "In the short run, higher interest rates work against gold", quote: "While in the short-run, higher rates are a headwind for gold"}
   - {key: gold_mixed, publisher: World Gold Council, domain: gold.org, url: "https://www.gold.org/goldhub/research/investment-update-rates-pose-risks-also-unlock-opportunities-gold", published: 2021-04-21,
      claim: "Rising interest rates do not always make gold do worse", quote: "A rising rate environment does not always result in gold's price underperformance"}
+  - {key: paper, publisher: Federal Reserve Bank of St. Louis, domain: stlouisfed.org, url: "https://www.stlouisfed.org/on-the-economy/2023/feb/rising-rates-complicate-banks-investment-portfolios", published: 2023-02-09,
+     claim: "When rates rise, those who hold older bonds show a loss that stays on paper unless they sell", quote: "For many banks, these unrealized losses will stay on paper"}
+  - {key: buyers, publisher: European Central Bank, domain: ecb.europa.eu, url: "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2023/html/ecb.fsrbox202311_01~7eec35cfd1.en.html", published: 2023-11-22,
+     claim: "Investors tend to buy more bonds when the interest they pay goes up", quote: "investors tend to increase their bond purchases when yields rise"}
+  - {key: haven, publisher: Federal Reserve Bank of St. Louis, domain: stlouisfed.org, url: "https://www.stlouisfed.org/open-vault/2026/oct/why-investors-worldwide-hold-us-government-debt", published: 2026-10-07,
+     claim: "In uncertain times, investors have often moved money into US government bonds for safety", quote: "U.S. Treasuries have historically been one of the main destinations for these flows"}

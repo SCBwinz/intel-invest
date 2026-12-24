@@ -7,13 +7,20 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import money, news
+import money, news, trends
 
 channel = yaml.safe_load(Path('channel.yml').read_text(encoding='utf-8'))
 log = []
 pages, _, _ = money.pages(log=log.append)
 lines = ['## Official figures and Money Flow', ''] + [f'- {x}' for x in log] + ['']
 for p in pages: lines += [f'**{p["publisher"]}** ({p["at"]:%d %b %Y}): {p["text"][:900]}', '']
+lines += ['## Lines kept in trends.yml', '']
+for b in trends.KEPT.get('background', []) + trends.KEPT.get('foreign_investors', []):
+    try:
+        text = news.open_page({'url': b['url'], 'publisher': b['publisher'], 'domain': b['domain'], 'official': True, 'title': '', 'at': None})['text']
+        lines.append(f'- {b.get("key") or b["month"]}, {b["publisher"]}: ' + ('found on its page' if news.quoted(b['quote'], text) else 'NOT on its page any more'))
+    except news.Closed as e: lines.append(f'- {b.get("key") or b["month"]}, {b["publisher"]}: {e}')
+lines.append('')
 event = os.getenv('GITHUB_EVENT_PATH')
 wanted = ((json.loads(Path(event).read_text()).get('inputs') or {}).get('pages') or '').split() if event else sys.argv[1:]
 for url in wanted[:20]:
