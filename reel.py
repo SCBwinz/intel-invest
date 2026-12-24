@@ -292,8 +292,8 @@ Each scene has one visual that shows what the voice is saying in that same scene
 Rules:
 - {RULES}
 - Every number and date you write, on screen, spoken or in the caption, must be in a fact, and each scene must list in "facts" every fact it uses. Do no sums and add no numbers of your own, not even in words. "Above 5%" is fine for 5.03%.
-- Things that happened in the same week are not proven causes. Say one caused the other only if a quote says so; otherwise say "in the same week" or "at the same time".
-- Give the period with every change: a day, a week, a month or a year. If facts disagree, say both.
+- Things that happened in the same week are not proven causes. Say one caused the other only if a quote says so; otherwise say "in the same week" or "at the same time". When a quote gives one analyst's or official's view of a cause, say each time that it is theirs, as in "one analyst links it to inflation worries".
+- Give the period with every change: a day, a week, a month or a year. If a scene shows two Money Flow rows, say a period only for the row it holds for. If facts disagree, say both.
 - Write numbers as digits, dates as "27 January 2027", and money in rupees as "30,684 crore rupees" when spoken and "₹30,684 crore" on screen.
 - Speak like a clear, friendly news reader talking to one person: short sentences, everyday words, no emojis, no greeting, no channel name. Say what a term means the first time: "the US 10-year yield, the rate the American government pays to borrow for ten years". Use plain names, on screen and in the caption too: {NAMES}.
 - {LENGTHS}
