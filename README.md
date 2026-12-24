@@ -4,7 +4,7 @@ Macro news as a 40 to 55 second Reel, seen from India, with Money Flow's reading
 
 ## How a Reel is made
 
-1. **Figures.** `money.py` reads US Treasury yields, the Federal Reserve's rupee and dollar rates and the US energy agency's Brent price from the offices that publish them, and Money Flow's direction words from its public feed. A Money Flow row counts as confirmed only when an official figure moved the matching way over the same days. Any other row can be used only beside a second source that says the same. Money Flow's prices are never shown.
+1. **Figures.** `money.py` reads US Treasury yields, the Federal Reserve's rupee rate and dollar index from the offices that publish them, and Money Flow's direction words from its public feed. A Money Flow row counts as confirmed only when an official figure moved the matching way over the same days. Any other row can be used only beside a second source that says the same. Money Flow's prices are never shown.
 2. **News.** `news.py` reads the feeds in `channel.yml`, official agencies first, and opens the pages it needs. It obeys each site's robots.txt and skips any page that asks for a captcha or a sign-in.
 3. **Facts.** Every fact needs a quote that is on its page, word for word, and every number in the fact must be in that quote.
 4. **Script.** Gemini writes five scenes from those facts only. `rules.py` rejects advice, forecasts, company names, tickers, index levels, return claims and hype. Code checks every number on screen, spoken and in the caption. A different Gemini model then reads it line by line against the quotes.
@@ -27,7 +27,7 @@ Macro news as a 40 to 55 second Reel, seen from India, with Money Flow's reading
 
 ## Where the figures may come from
 
-Only from offices whose figures are free to reuse: the US Treasury, the Federal Reserve, the Bureau of Economic Analysis, the Bureau of Labor Statistics and the Energy Information Administration. Not from FRED, Yahoo Finance or an exchange, because their terms limit republishing. A newspaper's figure is given as that newspaper's report, with its name and date.
+Only from offices whose figures are free to reuse: the US Treasury, the Federal Reserve and the US Bureau of Economic Analysis, or a release from another official agency. Not from FRED, Yahoo Finance or an exchange, because their terms limit republishing. A newspaper's figure is given as that newspaper's report, with its name and date.
 
 ## Checks
 

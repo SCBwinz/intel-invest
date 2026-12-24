@@ -1,7 +1,7 @@
 """The two kinds of figure this channel may show, each turned into a short dated "page" that facts can quote word for word.
 
-1. Official figures, read today from the office that makes them: US Treasury yields, the Federal Reserve's rupee and dollar
-   rates, and the US energy agency's Brent price. These are public-domain US government data. Nothing comes from FRED, Yahoo
+1. Official figures, read today from the office that makes them: US Treasury yields, and the Federal Reserve's rupee rate and
+   dollar index. These are public-domain US government data. Nothing comes from FRED, Yahoo
    or an exchange, because their terms don't allow republishing.
 2. Money Flow's direction words (money coming in or leaving, over a week and a month). They are read from price and trading
    volume, not from measured fund flows, and never carry a price. A row counts as confirmed only when an official figure moved
@@ -29,13 +29,12 @@ SERIES = {
     'us30y': ('the US 30-year government bond yield', 'US 30-year yield', 'US Treasury', '%', 2),
     'rupee': ('the rupee rate for one US dollar', 'Rupees per dollar', 'US Federal Reserve', '', 2),
     'dollar': ('the broad US dollar index', 'Broad dollar index', 'US Federal Reserve', '', 1),
-    'brent': ('the price of a barrel of Brent crude oil in US dollars', 'Brent crude, $ a barrel', 'US Energy Information Administration', '', 2),
 }
-MAX_AGE = {'us10y': 6, 'us2y': 6, 'us30y': 6, 'rupee': 12, 'dollar': 12, 'brent': 12}   # days: older than this is left out
+MAX_AGE = {'us10y': 6, 'us2y': 6, 'us30y': 6, 'rupee': 12, 'dollar': 12}   # days: older than this is left out
 
 # Money Flow rows a video may name: plain name, the official series that can confirm it, and whether they move together (+1) or opposite (-1)
 ROWS = {
-    'us_treasury': ('Long-term US government bonds', 'us10y', -1), 'dollar_etf': ('US dollar', 'dollar', 1), 'brent': ('Crude oil', 'brent', 1),
+    'us_treasury': ('Long-term US government bonds', 'us10y', -1), 'dollar_etf': ('US dollar', 'dollar', 1), 'brent': ('Crude oil', None, 0),
     'sp500': ('Large US companies', None, 0), 'nasdaq100': ('Large US technology companies', None, 0), 'us_highyield': ('Riskier US company bonds', None, 0),
     'europe': ('Euro area shares', None, 0), 'em': ('Emerging-market shares', None, 0), 'china': ('Chinese shares', None, 0),
     'india_etf': ('Indian shares', None, 0), 'korea': ('South Korean shares', None, 0), 'taiwan': ('Taiwanese shares', None, 0), 'brazil': ('Brazilian shares', None, 0),
@@ -80,25 +79,11 @@ def fed_table(url):
     return out
 
 
-def eia_brent():
-    """Weeks of daily prices: "2026 Dec-14 to Dec-18" followed by five cells, Monday to Friday."""
-    html = get('https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=D').text
-    out = {}
-    for row in re.findall(r'(?is)<tr.*?</tr>', html):
-        cells = [clean(c).replace('\xa0', ' ').strip() for c in re.findall(r'(?is)<td.*?</td>', row)]
-        week = re.match(r'(\d{4}) ([A-Z][a-z]{2})-\s*(\d{1,2}) to', cells[0]) if cells else None
-        if not week: continue
-        start = dt.datetime.strptime(' '.join(week.groups()), '%Y %b %d').date()
-        for i, c in enumerate(cells[1:6]):
-            if re.fullmatch(r'\d+\.\d+', c): out[start + dt.timedelta(days=i)] = float(c)
-    return out
-
-
 def official(log=print):
     """{key: [(date, value)]} for the last 13 months, only for series that are current."""
     found = treasury(log)
     for key, load in (('rupee', lambda: fed_table('https://www.federalreserve.gov/releases/h10/hist/dat00_in.htm')),
-                      ('dollar', lambda: fed_table('https://www.federalreserve.gov/releases/h10/summary/jrxwtfb_nb.htm')), ('brent', eia_brent)):
+                      ('dollar', lambda: fed_table('https://www.federalreserve.gov/releases/h10/summary/jrxwtfb_nb.htm'))):
         try: found[key] = load()
         except Exception as e: log(f'{SERIES[key][1]} skipped ({type(e).__name__})')
     out = {}
@@ -143,8 +128,7 @@ def series_page(key, points):
 
 
 PAGES = {**dict.fromkeys(('us10y', 'us2y', 'us30y'), 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve'),
-         'rupee': 'https://www.federalreserve.gov/releases/h10/hist/dat00_in.htm', 'dollar': 'https://www.federalreserve.gov/releases/h10/summary/jrxwtfb_nb.htm',
-         'brent': 'https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RBRTE&f=D'}
+         'rupee': 'https://www.federalreserve.gov/releases/h10/hist/dat00_in.htm', 'dollar': 'https://www.federalreserve.gov/releases/h10/summary/jrxwtfb_nb.htm'}
 
 
 # ---------- Money Flow ----------
@@ -171,14 +155,16 @@ def rows(f, figures):
         name, key, sign = ROWS[x['id']]
         day, confirmed, why = dt.date.fromisoformat(w['as_of'][:10]), False, ''
         points = [p for p in figures.get(key, []) if p[0] <= day] if key else []
-        if points and (day - points[-1][0]).days <= 4:
+        lag = (day - points[-1][0]).days if points else 99
+        # The Fed publishes once a week, so its newest day can be too old to judge a week by, but not a month.
+        if lag <= 4 or (lag <= 10 and week == 'unclear'):
             agree = []
             for way, days in ((week, 7), (month, 30)):
                 old = before(points, days)
                 if way == 'unclear' or not old: continue
                 agree.append((points[-1][1] - old[1]) * sign * (1 if way == 'in' else -1) > 0)
             confirmed = bool(agree) and all(agree)
-            why = move(key, before(points, 7) or points[0], points[-1])
+            why = move(key, before(points, 7 if week != 'unclear' else 30) or points[0], points[-1])
         out[x['id']] = {'name': name, 'week': week, 'month': month, 'date': day, 'confirmed': confirmed, 'why': why}
     return out
 

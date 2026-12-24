@@ -230,14 +230,18 @@ def ld_nodes(blocks):
                 queue += [v for v in x.values() if isinstance(v, (list, dict))]
 
 
+MONTH_DAY = r'((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d)'
+
+
 def stated_date(html):
-    """The release date a government page prints near its top, such as "December 23, 2026", when it has no article data."""
+    """The release date a government page prints, such as "Embargoed until release at 8:30 a.m. EST, Wednesday, December 23,
+    2026", when it has no article data. A future date (the next release) is never taken for this one."""
     text = clean(re.sub(r'(?is)<(script|style|nav)\b.*?</\1>', ' ', html))
-    found = re.search(r'(?:for (?:immediate )?release|embargoed|released?|published)[^.]{0,90}?\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d)', text, re.I) \
-        or re.search(r'\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d)', text[:6000])
-    if not found: return None
-    d = dt.datetime.strptime(found[1].title(), '%B %d, %Y').replace(hour=12, tzinfo=IST)
-    return d if d.date() <= today() else None
+    for pattern in (r'(?i:for (?:immediate )?release|embargoed|released?|published|issued).{0,90}?\b' + MONTH_DAY, r'\b' + MONTH_DAY):
+        for found in re.findall(pattern, text[:20000]):
+            d = dt.datetime.strptime(found, '%B %d, %Y').replace(hour=12, tzinfo=IST)
+            if d.date() <= today(): return d
+    return None
 
 
 def page_text(html):

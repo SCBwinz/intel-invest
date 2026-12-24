@@ -42,6 +42,11 @@ class Money(unittest.TestCase):
         self.assertFalse(money.rows(FEED, {'us10y': falling})['us_treasury']['confirmed'])
         self.assertFalse(money.rows(FEED, {'us10y': POINTS[:2]})['us_treasury']['confirmed'])   # too old to compare
 
+    def test_a_week_old_dollar_figure_can_confirm_a_month_but_not_a_week(self):
+        points = [(D(2026, 11, 18), 123.1), (D(2026, 12, 11), 125.2), (D(2026, 12, 18), 125.9)]
+        def dollar(week): return money.rows({'items': [item('dollar_etf', week, 'inflow', '2026-12-24')]}, {'dollar': points})['dollar_etf']['confirmed']
+        self.assertTrue(dollar('unclear')); self.assertFalse(dollar('inflow'))
+
     def test_only_known_rows_with_a_direction_are_used(self): self.assertEqual(set(self.table), {'us_treasury', 'india_etf'})
 
     def test_the_page_says_which_rows_need_a_second_source_and_never_gives_a_market_price(self):
@@ -55,10 +60,10 @@ class Money(unittest.TestCase):
         self.assertIn('up from 4.84% on 15 December 2026, the lowest day', text)
 
     def test_old_series_and_feeds_are_left_out(self):
-        keep = money.treasury, money.fed_table, money.eia_brent
-        money.treasury = lambda log: {'us10y': {D(2020, 1, 2): 2.0}}; money.fed_table = lambda u: {}; money.eia_brent = lambda: {}
+        keep = money.treasury, money.fed_table
+        money.treasury = lambda log: {'us10y': {D(2020, 1, 2): 2.0}}; money.fed_table = lambda u: {}
         try: self.assertEqual(money.official(lambda *_: None), {})
-        finally: money.treasury, money.fed_table, money.eia_brent = keep
+        finally: money.treasury, money.fed_table = keep
 
 
 class Rules(unittest.TestCase):
@@ -129,7 +134,7 @@ class Facts(unittest.TestCase):
         self.assertTrue(news.on_domain('https://www.bea.gov/news', 'bea.gov'))
 
     def test_a_release_date_is_found_on_a_government_page(self):
-        self.assertEqual(news.stated_date('<p>EMBARGOED UNTIL RELEASE AT 8:30 a.m. EST, Wednesday, December 23, 2020</p>').date(), D(2020, 12, 23))
+        self.assertEqual(news.stated_date('<p>Next release: January 28, 2099.</p><p>EMBARGOED UNTIL RELEASE AT 8:30 a.m. EST, Wednesday, December 23, 2020</p><p>Next release: January 28, 2099</p>').date(), D(2020, 12, 23))
 
 
 class Edits(unittest.TestCase):

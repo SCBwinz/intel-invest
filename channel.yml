@@ -30,34 +30,27 @@ topics: [Fed, Federal Reserve, FOMC, RBI, Reserve Bank, ECB, Bank of Japan, Bank
   gold, trade deficit, current account, fiscal deficit, exports, imports, tariff, tariffs, monsoon, global markets, emerging markets, personal income, personal consumption]
 skip_topics: [stocks to buy, stock to buy, stocks to watch, stock picks, target price, price target, buy or sell, multibagger, IPO, GMP, listing, Q1 results, Q2 results, Q3 results, Q4 results,
   dividend, bonus issue, stock split, trade setup, technical view, breakout, intraday, F&O, horoscope, lottery, holiday, gold rate today, gold price today, silver price today, petrol price today,
-  brokerages, brokerage, top gainers, share price, shares jump, shares fall, cricket, film]
+  brokerages, brokerage, forecast, outlook, may rally, may rise, may fall, to test support, today's gold rate, returns, top gainers, sees more upside, smallcap, share price, shares jump, shares fall, cricket, film]
 
-# --- Where it reads the news: official agencies first, then newspapers. Every feed and page must be open to readers without a captcha or sign-in ---
+# --- Where it reads the news: official agencies first, then newspapers. Every feed and page must be open to readers without a captcha or sign-in.
+# Tested on GitHub on 24 December 2026. Left out because they close themselves to automated readers: the US Bureau of Labor Statistics, the US
+# energy agency and the RBI. The Press Information Bureau's feed gave no text. ---
 publishers:
-  - name: US Bureau of Economic Analysis
-    domain: bea.gov
-    official: true
-    feeds: ["https://apps.bea.gov/rss/rss.xml"]
   - name: US Federal Reserve
     domain: federalreserve.gov
     official: true
     feeds: ["https://www.federalreserve.gov/feeds/press_monetary.xml"]
-  - name: US Bureau of Labor Statistics
-    domain: bls.gov
+  - name: US Bureau of Economic Analysis   # its feed is closed to robots, its release pages are open
+    domain: bea.gov
     official: true
-    feeds: ["https://www.bls.gov/feed/bls_latest.rss"]
-  - name: US Energy Information Administration
-    domain: eia.gov
-    official: true
-    feeds: ["https://www.eia.gov/rss/todayinenergy.xml"]
+    feeds: []
   - name: European Central Bank
     domain: ecb.europa.eu
     official: true
     feeds: ["https://www.ecb.europa.eu/rss/press.html"]
-  - name: Press Information Bureau
-    domain: pib.gov.in
-    official: true
-    feeds: ["https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"]
+  - name: AIR News   # All India Radio
+    domain: newsonair.gov.in
+    feeds: ["https://www.newsonair.gov.in/category/business/feed/"]
   - name: The Hindu
     domain: thehindu.com
     feeds: ["https://www.thehindu.com/business/markets/feeder/default.rss", "https://www.thehindu.com/business/Economy/feeder/default.rss"]
