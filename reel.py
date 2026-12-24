@@ -356,18 +356,26 @@ Return JSON:
 - Give four or five assets, always with Indian shares, Gold and Rupee among them. "helped" and "pressured" mean what usually happens to its price under that condition. Use "either" where the BACKGROUND says it has gone both ways, or where two of the trends pull against each other.
 - Say what usually happens and why, never what will happen: "usually", "often", "tends to". No advice, no hint of what to buy, sell or hold, no good or bad time, no company or fund, no level or size of any move, and no alarm.
 - {FORECAST_RULE}
+- A row's reason is what usually happens, so never rest a row on Money Flow or call its reading a measured flow of money.
 - Every number must be in a fact. Things that happened together are not proven causes: say "at the same time".
 FACTS: """
 
 
-def interpret(facts, charts):
-    """The AI's reading of the trends: a short summary, a line on each, and the asset table. Code holds it to the rules."""
-    text, trouble = INTERPRET + json.dumps(shown_facts(facts), ensure_ascii=False), []
-    for _ in range(3):
-        try: r = ask_json(text + ('\nYOUR LAST ANSWER broke these; fix them: ' + json.dumps(trouble, ensure_ascii=False) if trouble else ''))
+def interpret(facts, charts, last=None, trouble=()):
+    """The AI's reading of the trends: a short summary, a line on each, and the asset table. Code holds it to the rules. A light
+    model writes it when the full ones have no free requests left, and "last" with "trouble" has a version the checker faulted mended."""
+    text, trouble, role = INTERPRET + json.dumps(shown_facts(facts), ensure_ascii=False), list(trouble), 'writer'
+    for _ in range(5):
+        ask = text + ('\nYOUR LAST ANSWER: ' + json.dumps(last, ensure_ascii=False) + '\nFix these problems in it and keep the rest: ' + json.dumps(trouble, ensure_ascii=False) if trouble else '')
+        try: r = ask_json(ask, role)
+        except LimitReached:
+            if role == 'sorter': raise
+            role = 'sorter'; print('  The full models have no free requests left, so a light one writes the summary.'); continue
         except ValueError: trouble = ['the JSON was unreadable']; continue
-        trouble = outlook_problems(r, facts, charts)
-        if not trouble: return r
+        last, trouble = r, outlook_problems(r, facts, charts)
+        if not trouble:
+            print('  AI summary: ' + one_line(json.dumps(r, ensure_ascii=False), 1800))
+            return r
         for x in trouble[:5]: print(f'::warning::Summary: {one_line(x, 200)}')
     raise DraftError('the AI summary did not pass the checks')
 
@@ -379,6 +387,7 @@ def outlook_problems(r, facts, charts):
         out = [f'"{x["why"]}" is over 42 characters' for x in rows if len(x['why']) > 42] + [f'{x["asset"]} is not one of the assets' for x in rows if x['asset'] not in ASSETS]
         out += [f'{x["asset"]}: the effect must be helped, pressured or either' for x in rows if x['effect'] not in ('helped', 'pressured', 'either')]
         out += [f'{x["asset"]}: "facts" must list real ids' for x in rows if not x.get('facts') or any(i not in {f['id'] for f in facts} for i in x['facts'])]
+        out += [f'{x["asset"]}: rest it on background lines or trends, not on Money Flow' for x in rows if any(f.get('flow') for f in facts if f['id'] in (x.get('facts') or []))]
         if not 4 <= len(rows) <= 5 or len({x['asset'] for x in rows}) != len(rows) or not {'Indian shares', 'Gold', 'Rupee'} <= {x['asset'] for x in rows}: out.append('four or five different assets, with Indian shares, Gold and Rupee')
         if len(r['title']) > 38: out.append('the title is over 34 characters')
         if len(r['summary']) > 360: out.append('the summary is over 330 characters')
@@ -637,6 +646,8 @@ def write(facts, data_, draft=None, changes=''):
                 return d
             found = issues or ['the checker gave no reason; keep closer to the quotes']
         for x in found[:6]: print(f'::warning::Round {turn}: {one_line(x, 220)}')
+        if data_.get('trends') and (table := [x for x in found if re.search(r'\btable\b|\brow\b', x)]) and not out_of_time():
+            data_['outlook'] = interpret(facts, data_['trends'], data_['outlook'], table)   # the table is the summary's, so it is mended there
         if turn == 6 or out_of_time(): break
         try:
             d = as_script(ask_json(prompt + data + '\nYOUR LAST SCRIPT (data): ' + json.dumps(d, ensure_ascii=False)
@@ -809,7 +820,6 @@ def given_trends(brought):
     else:
         try: data['outlook'] = interpret(facts, data['trends'])
         except DraftError as e: raise NoNews(one_line(e, 100)) from None
-    print('  AI summary: ' + one_line(json.dumps(data['outlook'], ensure_ascii=False), 1500))
     draft = fill({**{k: brought[k] for k in ('story', 'caption_hook', 'caption')}, 'scenes': [{**s, 'facts': number(s['facts'])} for s in brought['scenes']]}, data)
     found, checked = problems(draft, facts, data), True
     if not found: found, checked = second_model(facts, draft)

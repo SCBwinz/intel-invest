@@ -116,7 +116,7 @@ def rupee(points, log):
     if close:
         last = (close['date'], close['value'])
         facts.append(fact('rupee_close', 'rupee', f'One US dollar cost {close["value"]:.2f} rupees at the close on {long_day(close["date"])}, a provisional figure', close['quote'], close['publisher'], close['url'], close['date'], official=False, page=True))
-    chart = {'title': 'Rupees for one US dollar', 'note': 'Month end. A higher line is a weaker rupee',
+    chart = {'title': 'Rupees for one US dollar', 'note': ('Month end, newest provisional. ' if close else 'Month end. ') + 'A higher line is a weaker rupee',
              'points': [{'label': short(d, False), 'value': v, 'shown': f'{v:.2f}'} for d, v in ends] + [{'label': f'{last[0].day} {short(last[0], False)}', 'value': last[1], 'shown': f'{last[1]:.2f}'}]}
     f = KEPT.get('rupee_forecast')
     if f and f['published'] <= today() <= f['good_until']:
