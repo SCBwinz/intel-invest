@@ -1,0 +1,25 @@
+# Figures the trend charts need that the pipeline cannot read by itself, each with its source, the words it rests on and the day
+# someone read it. The Reserve Bank of India closes its site to automated readers, and no public office offers the monthly
+# foreign-investor totals to them either, so these are read by a person (or by Claude for the channel's owner) and kept here.
+# News pages listed here are opened again on every run, and the words are looked for on them.
+
+rupee_forecast:   # changes every two months, with the RBI's policy: next one in early February 2027
+  whose: Forecasters surveyed by the Reserve Bank of India
+  publisher: Reserve Bank of India
+  title: Survey of Professional Forecasters, 103rd round, 43 forecasters, median, end of period
+  url: https://www.rbi.org.in/scripts/PublicationsView.aspx?id=24131
+  published: 2026-12-04
+  read_on: 2026-12-24
+  good_until: 2027-02-10
+  points: {2026-12-31: 93.5, 2027-03-31: 94.0, 2027-06-30: 95.0, 2027-09-30: 95.6}
+
+rupee_close:      # a newspaper's closing rate, used only when it is newer than the Federal Reserve's weekly table
+  - {date: 2026-12-23, value: 92.83, publisher: ETV Bharat, url: "https://www.etvbharat.com/en/business/rupee-vs-us-dollar-exchange-rate-on-december-23-2026-enn26122301027",
+     quote: "The rupee extended its weakening streak for the sixth straight session on Wednesday, ending 1 paisa lower at 92.83 (provisional) against the US dollar", read_on: 2026-12-24}
+
+foreign_investors:   # net buying (+) or selling (-) of Indian shares in a month, crore rupees
+  - {month: 2026-08, crore: 29631, publisher: Millennium Post, url: "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757", quote: "Rs 29,631 crore in August", published: 2026-11-01, read_on: 2026-12-24}
+  - {month: 2026-09, crore: -35861, publisher: BW Businessworld, url: "https://www.businessworld.in/article/fpis-pump-record-rs-1-56-lakh-crore-into-equities-in-nov-639744", quote: "Rs 35,861 crore from Indian equities in September", published: 2026-12-24, read_on: 2026-12-24}
+  - {month: 2026-10, crore: -34843, publisher: BW Businessworld, url: "https://www.businessworld.in/article/fpis-pump-record-rs-1-56-lakh-crore-into-equities-in-nov-639744", quote: "another Rs 34,843 crore in October", published: 2026-12-24, read_on: 2026-12-24}
+  - {month: 2026-11, crore: 156489, publisher: BW Businessworld, url: "https://www.businessworld.in/article/fpis-pump-record-rs-1-56-lakh-crore-into-equities-in-nov-639744", quote: "invested a record net Rs 1,56,489 crore in Indian equities in November 2026", published: 2026-12-24, read_on: 2026-12-24}
+  - {month: 2026-12, crore: 30684, so_far: true, publisher: Goa Chronicle, url: "https://goachronicle.com/foreign-investors-put-%E2%82%B930684-crore-into-indian-equities-so-far-in-december/", quote: "Foreign portfolio investors made a net purchase of ₹30,684 crore in Indian equities so far in December 2026", published: 2026-12-21, read_on: 2026-12-24}
