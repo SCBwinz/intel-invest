@@ -5,6 +5,11 @@ names or shows a security, uses price data from the last 30 days, and signals wh
 it bars claims about returns or performance (circular of 29 January 2025). Comment on general market trends, broad indices and
 economic conditions is not a research report (Research Analysts Regulations, 2014, regulation 2(1)(w)). So: the wider economy
 and broad markets only, what has already happened only, and never a named security, a forecast, a level or a call.
+
+Two things are allowed in the trend edition, because they are comment on the economy and name no security: a published forecast of
+an interest rate or the rupee, said as the forecast of whoever made it (the Federal Reserve's officials, the forecasters the RBI
+surveys), and what usually happens to a broad kind of asset, worded as what usually happens. Never a forecast for shares, gold,
+bonds or an index, whoever made it.
 """
 import re
 
@@ -44,9 +49,23 @@ NAMES = ['reliance industries', 'reliance', 'tata', 'infosys', 'tcs', 'wipro', '
 TICKER = re.compile(r'\b[A-Z0-9]{2,}BEES\b|\.(?:NS|BO)\b|\b(?:NSE|BSE|NYSE|NASDAQ):\s*\w|\$[A-Z]{1,5}\b|\b(?:SPY|QQQ|TLT|GLD|UUP|INDA|EEM|USO|HYG|IWM)\b')
 
 
-def broken(text, brand=''):
-    """Every rule a piece of text breaks, in plain words. Empty means it passes."""
+FORECAST_NOTE = 'The forecasts are those of the Federal Reserve\'s officials and of the forecasters the RBI surveys, on the dates given. Forecasts often turn out wrong.'
+USUAL_NOTE = 'The asset table shows what has usually happened in the past. It does not say what will happen.'
+FORECASTER = re.compile(r"\bofficials\b|\bforecasters\b|\bRBI(?:'s)? survey\b|\bsurveyed\b", re.I)
+ASSET = re.compile(r'\b(?:shares|stocks?|equit\w+|gold|silver|bonds?|bitcoin|index|markets?|property)\b', re.I)
+
+
+def sentences(text):
+    return [x for x in re.split(r'(?<=[.!?;])\s+', str(text)) if x.strip()]
+
+
+def broken(text, brand='', forecast=False):
+    """Every rule a piece of text breaks, in plain words. Empty means it passes. "forecast" is true where a published forecast of
+    a rate or the rupee is among the facts: a sentence that says whose it is, and speaks of no asset, may then call it one."""
     text = str(text).replace(SPOKEN, ' ').replace('’', "'")
+    text = re.sub(r'\b(?:not|no|nobody publishes|no one publishes)(?: \w+){0,3} forecasts?\b', ' ', text, flags=re.I)
+    if forecast:
+        text = ' '.join(re.sub(r'\bforecast(?:s|ers)?\b', ' ', x, flags=re.I) if FORECASTER.search(x) and not ASSET.search(x) else x for x in sentences(text))
     if brand: text = re.sub(re.escape(brand), ' ', text, flags=re.I)
     out = [f'{why} ("{hit.group(0)[:40]}")' for pattern, why in BANNED if (hit := re.search(pattern, text, re.I))]
     low = text.lower()

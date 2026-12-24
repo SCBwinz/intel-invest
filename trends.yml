@@ -1,0 +1,47 @@
+# Figures the trend charts need that the pipeline cannot read by itself, each with its source, the words it rests on and the day
+# someone read it. The Reserve Bank of India closes its site to automated readers, so its forecast is read by a person (or by
+# Claude for the channel's owner) and kept here until its good_until date. Pages open to readers are opened again on every run.
+
+rupee_forecast:   # changes every two months, with the RBI's policy: next one in early February 2027
+  whose: Forecasters surveyed by the Reserve Bank of India
+  publisher: Reserve Bank of India
+  title: Survey of Professional Forecasters, 103rd round, 43 forecasters, median, end of period
+  url: https://www.rbi.org.in/scripts/PublicationsView.aspx?id=24131
+  published: 2026-12-04
+  read_on: 2026-12-24
+  good_until: 2027-02-10
+  points: {2026-12-31: 93.5, 2027-03-31: 94.0, 2027-06-30: 95.0, 2027-09-30: 95.6}
+
+rupee_close:      # a newspaper's closing rate, used only when it is newer than the Federal Reserve's weekly table
+  - {date: 2026-12-23, value: 92.83, publisher: ETV Bharat, url: "https://www.etvbharat.com/en/business/rupee-vs-us-dollar-exchange-rate-on-december-23-2026-enn26122301027",
+     quote: "The rupee extended its weakening streak for the sixth straight session on Wednesday, ending 1 paisa lower at 92.83 (provisional) against the US dollar", read_on: 2026-12-24}
+
+# Net buying (+) or selling (-) of Indian shares by foreign investors, a month at a time, crore rupees, as newspapers reported it.
+# NSDL and CDSL make these figures, and NSDL's site bars copying them, so each one rests on a news report open to readers.
+# Add the new month's report in its first days, and change "so far" to the final figure then.
+foreign_investors:
+  - {month: "2026-08", crore: 29631, shown: "+29,631", publisher: Millennium Post, domain: millenniumpost.in, published: 2026-11-01,
+     url: "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757", quote: "they had invested Rs 20,200 crore in July and Rs 29,631 crore in August"}
+  - {month: "2026-09", crore: -35861, shown: "-35,861", publisher: Millennium Post, domain: millenniumpost.in, published: 2026-11-01,
+     url: "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757", quote: "FPIs withdrew Rs 35,861 crore in September"}
+  - {month: "2026-10", crore: -34843, shown: "-34,843", publisher: Millennium Post, domain: millenniumpost.in, published: 2026-11-01,
+     url: "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757", quote: "withdrew Rs 34,843 crore from Indian equities in October"}
+  - {month: "2026-11", crore: 156000, shown: "+1.56 lakh", publisher: Business Standard, domain: business-standard.com, published: 2026-12-02,
+     url: "https://www.business-standard.com/markets/news/fpi-flows-turns-positive-for-fy27-after-1-83-trn-net-investment-in-60-days-126120200240_1.html", quote: "record monthly net inflow of ₹1.56 trillion in November 2026"}
+  - {month: "2026-12", crore: 30684, shown: "+30,684", so_far: true, publisher: Goa Chronicle, domain: goachronicle.com, published: 2026-12-21,
+     url: "https://goachronicle.com/foreign-investors-put-%E2%82%B930684-crore-into-indian-equities-so-far-in-december/", quote: "Foreign portfolio investors made a net purchase of ₹30,684 crore in Indian equities so far in December 2026"}
+
+# What research and regulators say usually follows. The AI summary may lean only on these, and each is looked for on its page.
+background:
+  - {key: bonds, publisher: US Securities and Exchange Commission, domain: investor.gov, url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-86", published: 2013-06-26,
+     claim: "When market interest rates go up, the prices of existing fixed-rate bonds fall", quote: "when market interest rates go up, prices of fixed-rate bonds fall"}
+  - {key: emerging, publisher: Bank for International Settlements, domain: bis.org, url: "https://www.bis.org/publ/work1081.htm", published: 2023-03-08,
+     claim: "In some past episodes of rising US rates, emerging markets saw sharp currency falls, drops in asset prices and large outflows of money", quote: "On those occasions, EMEs faced sharp currency depreciations, drops in asset prices and large capital outflows"}
+  - {key: emerging_mixed, publisher: Bank for International Settlements, domain: bis.org, url: "https://www.bis.org/publ/work1081.htm", published: 2023-03-08,
+     claim: "Some episodes of rising US rates made investors pull out of emerging markets, and others did not", quote: "some episodes of US yield increases result in investor retrenchment from emerging markets and others do not"}
+  - {key: emerging_dollar, publisher: Bank for International Settlements, domain: bis.org, url: "https://www.bis.org/publ/work1081.htm", published: 2023-03-08,
+     claim: "Rising US rates are more likely to hurt emerging markets when the US dollar is also getting stronger", quote: "two developments in particular increase the odds of an US yield increase spilling over into EMEs: increases in the US term premium and an appreciation of the US dollar against a broad basket of currencies"}
+  - {key: gold, publisher: World Gold Council, domain: gold.org, url: "https://www.gold.org/goldhub/research/investment-update-rates-pose-risks-also-unlock-opportunities-gold", published: 2021-04-21,
+     claim: "In the short run, higher interest rates work against gold", quote: "While in the short-run, higher rates are a headwind for gold"}
+  - {key: gold_mixed, publisher: World Gold Council, domain: gold.org, url: "https://www.gold.org/goldhub/research/investment-update-rates-pose-risks-also-unlock-opportunities-gold", published: 2021-04-21,
+     claim: "Rising interest rates do not always make gold do worse", quote: "A rising rate environment does not always result in gold's price underperformance"}

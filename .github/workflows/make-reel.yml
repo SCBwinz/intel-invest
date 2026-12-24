@@ -7,6 +7,11 @@ name: Make Reel
 on:
   workflow_dispatch:
     inputs:
+      edition:
+        description: news is one story; trends is the Fed's rate, the rupee and foreign investors' money in charts
+        type: choice
+        options: [news, trends]
+        default: news
       story:
         description: Optional - what the Reel should be about, in a few words (for example, oil and the rupee)
         type: string
@@ -87,6 +92,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           HASHTAGS: ${{ vars.HASHTAGS }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODELS: ${{ vars.OPENROUTER_MODELS }}
           GEMINI_WRITERS: ${{ vars.GEMINI_WRITERS }}
           GEMINI_CHECKERS: ${{ vars.GEMINI_CHECKERS }}
           TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}

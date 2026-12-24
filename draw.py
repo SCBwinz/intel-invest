@@ -241,6 +241,91 @@ class Card:
             for j, row in enumerate(rows):
                 self.d.text(((172 - 16 * (1 - k)) * S, y * S + (j - (len(rows) - 1) / 2) * step), row, font=f, fill=mix(CREAM, INK, k), anchor='lm')
 
+    def draw_trend(self, t):
+        """Actual points joined by a solid line, then a published forecast as a dashed line and hollow dots in its own shaded part."""
+        v = self.data['trends'][self.v['trend']]
+        real, ahead = v['points'], v.get('forecast') or []
+        cols = real + ahead; n = len(cols); left, right, top, bottom = 34, self.w - 34, 214 if ahead else 180, self.h - 92
+        step = (right - left) / n
+        lo, hi = min(p['value'] for p in cols), max(p['value'] for p in cols); pad = (hi - lo or 1) * .24; lo, hi = lo - pad, hi + pad
+        at = [(left + step * (i + .5), bottom - (bottom - top) * (p['value'] - lo) / (hi - lo)) for i, p in enumerate(cols)]
+        self.text(48, 40, v['title'], 40, 750, INK, 'la'); self.text(48, 90, v['note'], 27, 550, GREY, 'la')
+        grow = ease((t - .15) / min(2.2, self.seconds * .4)); late = ease((t - min(2.6, self.seconds * .45)) / .7)
+        if ahead and late > 0:
+            x = left + step * len(real)
+            self.box(x, 140, right + 10, self.h - 22, 18, mix(CREAM, GOLD, .24 * late))
+            self.text((x + right + 10) / 2, 150, 'Forecast', 28, 780, mix(CREAM, INK, late), 'ma')
+            self.text((x + right + 10) / 2, 181, v.get('whose', ''), 21, 600, mix(CREAM, GREY, late), 'ma', 88)
+        for k in range(3):
+            y = top + (bottom - top) * k / 2; self.d.line([(left * S, y * S), (right * S, y * S)], fill=mix(CREAM, INK, .08), width=S)
+        path = [at[0]]
+        for a, b in zip(at[:len(real)], at[1:len(real)]): path += [(b[0], a[1]), b] if v.get('steps') else [b]
+        lengths = [math.dist(a, b) for a, b in zip(path, path[1:])]; left_over, shown = sum(lengths) * grow, [path[0]]
+        for a, b, m in zip(path, path[1:], lengths):
+            if left_over <= 0: break
+            q = min(1, left_over / m) if m else 1
+            shown.append((a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q)); left_over -= m
+        if ahead and late > 0:
+            run = [at[len(real) - 1]] + at[len(real):]
+            for a, b in zip(run, run[1:]):
+                many = max(2, int(math.dist(a, b) / 20))
+                for j in range(int(many * late)):
+                    q, r = j / many, (j + .55) / many
+                    self.d.line([((a[0] + (b[0] - a[0]) * z) * S, (a[1] + (b[1] - a[1]) * z) * S) for z in (q, r)], fill=OUT, width=6 * S)
+        self.line(shown, IN, 10)
+        for i, ((x, y), p) in enumerate(zip(at, cols)):
+            forecast = i >= len(real); k = late if forecast else ease((shown[-1][0] - x + 8) / 16)
+            self.text(x, bottom + 34, p['label'], 27, 600, mix(CREAM, GREY, max(k, .35)), 'ma')
+            if k <= 0: continue
+            newest = i == len(real) - 1; c = OUT if forecast else IN
+            if forecast: self.dot(x, y, 13, CREAM, mix(CREAM, c, k), 5)
+            else: self.dot(x, y, 14 if newest else 11, mix(CREAM, c, k))
+            f = fit(p['shown'], (step - 8) * S, (42 if newest or forecast else 34) * S, 22 * S, 1, 800, 82)
+            after = cols[i + 1]['value'] if i + 1 < n else p['value']
+            # The label sits on the side the line doesn't use: under a point the line falls to, over one it climbs to.
+            falling = i and cols[i - 1]['value'] > p['value'] > after and not v.get('steps')   # on the way down: over the point, to its right
+            under = i and cols[i - 1]['value'] > p['value'] and not falling or (newest and after > p['value'] and not v.get('steps'))
+            aside = newest and v.get('steps') and after > p['value']
+            self.d.text(((x + 18 if aside else x - 12 if falling else x) * S, (y + 22 if under else y - 24) * S), p['shown'], font=f,
+                        fill=mix(CREAM, c if newest or forecast else INK, k), anchor=('r' if aside else 'l' if falling else 'm') + ('a' if under else 's'))
+
+    def draw_months(self, t):
+        """Money in above the line, money out below it, one column a month."""
+        v = self.data['trends'][self.v['trend']]; pts = v['points']; n = len(pts)
+        left, right, top, bottom = 34, self.w - 34, 190, self.h - 84; step = (right - left) / n
+        hi, lo = max(0, *(p['value'] for p in pts)), min(0, *(p['value'] for p in pts)); room = (bottom - top - 84) / ((hi - lo) or 1)
+        zero = top + 44 + hi * room
+        self.text(48, 40, v['title'], 40, 750, INK, 'la'); self.text(48, 90, v['note'], 27, 550, GREY, 'la')
+        self.d.line([(left * S, zero * S), (right * S, zero * S)], fill=mix(CREAM, INK, .45), width=3 * S)
+        for i, p in enumerate(pts):
+            k = ease((t - .25 - i * min(.55, self.seconds * .08)) / .7); x = left + step * (i + .5); y = zero - p['value'] * room * k; c = IN if p['value'] >= 0 else OUT
+            self.text(x, bottom + 26, p['label'], 28, 650, mix(CREAM, INK, .4 + .5 * k), 'ma')
+            if k <= 0: continue
+            a, b = sorted((zero, y)); half = min(58, step * .36)
+            if b - a > 2: self.box(x - half, a, x + half, b, 8, mix(CREAM, c, 1 if i == n - 1 or abs(p['value']) == max(abs(q['value']) for q in pts) else .75))
+            f = fit(p['shown'], (step - 6) * S, 36 * S, 22 * S, 1, 800, 82)
+            self.d.text((x * S, (y - 12 if p['value'] >= 0 else y + 12) * S), p['shown'], font=f, fill=mix(CREAM, c, k), anchor='ms' if p['value'] >= 0 else 'ma')
+
+    def draw_impact(self, t):
+        """What a trend usually does to each kind of asset. The words under the title are fixed here, so no script can drop them."""
+        rows = self.v['rows']; n = len(rows)
+        self.text(48, 34, self.v['title'], 42, 780, INK, 'la'); self.text(48, 86, 'What usually happens, not a forecast', 27, 600, OUT, 'la')
+        top = 132; gap = (self.h - top - 18) / n
+        for i, r in enumerate(rows):
+            k = ease((t - self.due(i, n)) / .4); y = top + gap * (i + .5)
+            self.d.line([(48 * S, (y - gap / 2) * S), ((self.w - 48) * S, (y - gap / 2) * S)], fill=mix(CREAM, INK, .13), width=2 * S)
+            if k <= 0: continue
+            word, c = {'helped': ('Usually helped', IN), 'pressured': ('Under pressure', OUT), 'either': ('Either way', GREY)}[r['effect']]
+            self.d.text((48 * S, (y - 4) * S), r['asset'], font=fit(r['asset'], 520 * S, 37 * S, 26 * S, 1, 750), fill=mix(CREAM, INK, k), anchor='ls')
+            self.d.text((48 * S, (y + 30) * S), r['why'], font=fit(r['why'], 550 * S, 27 * S, 21 * S, 1, 520), fill=mix(CREAM, GREY, k), anchor='ls')
+            x0 = self.w - 48 - 284; self.box(x0, y - 29, self.w - 48, y + 29, 16, mix(CREAM, c, .15 * k))
+            cx, cy, z, s = x0 + 32, y, 13, mix(CREAM, c, k)
+            if r['effect'] == 'either': self.box(cx - z, cy - 3, cx + z, cy + 3, 2, s)
+            else:
+                w = -1 if r['effect'] == 'helped' else 1
+                self.d.polygon([((cx - z) * S, (cy - w * z * .75) * S), ((cx + z) * S, (cy - w * z * .75) * S), (cx * S, (cy + w * z * .85) * S)], fill=s)
+            self.text(x0 + 58, y + 2, word, 31, 750, s, 'lm')
+
 
 # ---------- Frames ----------
 
