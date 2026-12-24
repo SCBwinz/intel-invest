@@ -57,8 +57,9 @@ def wrap(text, f, width):
 
 def fit(text, width, size, least, lines, weight=750, axis=96):
     """The largest font at which the text fits in that many lines."""
-    while size > least and (len(wrap(text, font(size, weight, axis), width)) > lines
-                            or max(font(size, weight, axis).getlength(w) for w in str(text).split() or ['']) > width):
+    while size > least:
+        f = font(size, weight, axis); rows = wrap(text, f, width)
+        if len(rows) <= lines and max((f.getlength(r) for r in rows), default=0) <= width: break
         size -= 2
     return font(size, weight, axis)
 
@@ -130,7 +131,7 @@ class Card:
         lo, hi = min(v for _, v in pts), max(v for _, v in pts)
         if mark is not None: lo, hi = min(lo, mark), max(hi, mark)
         pad = (hi - lo or 1) * .16; lo, hi = lo - pad, hi + pad
-        left, right, top, bottom = 56, self.w - 196, 136, self.h - 84
+        left, right, top, bottom = 56, self.w - 196, 140, self.h - 96
         span = (pts[-1][0] - pts[0][0]).days or 1
 
         def at(d, v): return left + (right - left) * (d - pts[0][0]).days / span, bottom - (bottom - top) * (v - lo) / (hi - lo)
@@ -141,7 +142,7 @@ class Card:
         if mark is not None:
             y = at(pts[0][0], mark)[1]
             for x in range(int(left), int(right), 22): self.d.line([(x * S, y * S), ((x + 12) * S, y * S)], fill=OUT, width=3 * S)
-            self.text(left, y - 8, f'{mark:g}{unit}', 28, 700, OUT, 'ls')
+            self.text(right, y + 30, f'{mark:g}{unit}', 28, 700, OUT, 'rs')
         line, k = [at(*p) for p in pts], ease((t - .15) / min(2.4, self.seconds * .55))
         lengths = [math.dist(a, b) for a, b in zip(line, line[1:])]; grown, shown = sum(lengths) * k, [line[0]]
         for a, b, n in zip(line, line[1:], lengths):
@@ -149,8 +150,7 @@ class Card:
             q = min(1, grown / n) if n else 1
             shown.append((a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q)); grown -= n
         if len(shown) > 1:
-            self.d.polygon([(x * S, y * S) for x, y in [(shown[0][0], bottom)] + shown + [(shown[-1][0], bottom)]], fill=mix(CREAM, IN, .13))
-            self.line(shown, IN, 9)
+            self.line(shown, IN, 10)   # no fill under it: the axis doesn't start at zero, and a filled area would exaggerate the move
         x, y = shown[-1]; pulse = (t * .6) % 1
         if k >= 1: self.dot(x, y, 14 + 20 * pulse, None, mix(IN, CREAM, .3 + .7 * pulse), 3)
         self.dot(x, y, 13, IN); self.dot(x, y, 6, CREAM)
@@ -158,6 +158,8 @@ class Card:
             c = mix(CREAM, IN, ease((k - .55) / .45))
             self.text(right + 26, max(y, top + 30) + 6, f'{pts[-1][1]:.{places}f}{unit}', 56 if places else 60, 800, c, 'ls', 88)
             self.text(right + 26, max(y, top + 30) + 42, f'{pts[-1][0].day} {pts[-1][0]:%b}', 28, 600, GREY, 'ls')
+        first = line[0][1] + (44 if len(line) > 2 and line[1][1] < line[0][1] else -20)   # the first value too, so that the scale is plain
+        self.text(left - 4, first, f'{pts[0][1]:.{places}f}{unit}', 28, 650, GREY, 'ls')
         self.text(left, bottom + 40, f'{pts[0][0].day} {pts[0][0]:%b}', 26, 600, GREY, 'ls')
         self.text(right, bottom + 40, f'{pts[-1][0].day} {pts[-1][0]:%b %Y}', 26, 600, GREY, 'rs')
 

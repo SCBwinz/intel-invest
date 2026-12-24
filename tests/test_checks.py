@@ -157,6 +157,14 @@ class Edits(unittest.TestCase):
         self.assertFalse(d['second_check']); self.assertIn('checked by code only', reel.sources_page(d))
 
 
+class Drawing(unittest.TestCase):
+    def test_long_figures_and_headings_fit_their_space(self):
+        import draw
+        for text, width, size, least, lines in (('₹30,684 crore', 820, 200, 60, 1), ('Foreign investors put in ₹1,56,489 crore', 940, 94, 56, 3), ('US prices, year to November', 700, 48, 24, 1)):
+            f = draw.fit(text, width, size, least, lines); rows = draw.wrap(text, f, width)
+            self.assertLessEqual(len(rows), lines); self.assertLessEqual(max(f.getlength(r) for r in rows), width)
+
+
 class Publishing(unittest.TestCase):
     def test_only_the_approved_video_goes_out(self):
         import hashlib, json, os, tempfile
