@@ -1,0 +1,186 @@
+"""The checks that stand between a page and a Reel. Run: python -m unittest discover tests"""
+import copy, datetime as dt, sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import money, news, reel, rules
+
+D = dt.date
+POINTS = [(D(2026, 12, 14), 4.86), (D(2026, 12, 15), 4.84), (D(2026, 12, 16), 4.90), (D(2026, 12, 17), 4.99), (D(2026, 12, 18), 4.98), (D(2026, 12, 21), 5.02), (D(2026, 12, 22), 5.02), (D(2026, 12, 23), 5.03)]
+
+
+def item(i, week, month, day='2026-12-23'):
+    return {'id': i, 'freshness': 'current', 'flow_windows': {'status': 'ok', 'as_of': day, 'week': {'signal': week}, 'month': {'signal': month}}}
+
+
+FEED = {'items': [item('us_treasury', 'outflow_fading', 'outflow'), item('india_etf', 'outflow', 'unclear'), item('nifty50', 'inflow', 'inflow'), item('gold_etf', 'unclear', 'unclear')]}
+FACTS = [
+    {'id': 1, 'claim': 'The US 10-year yield was 5.03% on 23 December 2026, up from 4.84% on 15 December 2026', 'quote': 'was 5.03% on 23 December 2026, up from 4.84% on 15 December 2026', 'publisher': 'US Treasury', 'date': '2026-12-23', 'url': 'u', 'fresh': True, 'series': 'us10y'},
+    {'id': 2, 'claim': 'US prices in November were 3.8% higher than a year earlier', 'quote': 'the price index for November increased 3.8 percent', 'publisher': 'US Bureau of Economic Analysis', 'date': '2026-12-23', 'url': 'u', 'fresh': True, 'official': True},
+    {'id': 3, 'claim': 'Money left long-term US government bonds over the last week and month', 'quote': 'Long-term US government bonds: money left', 'publisher': 'Money Flow', 'date': '2026-12-23', 'url': 'u', 'fresh': True, 'flow': ['Long-term US government bonds'], 'needs_second': False},
+    {'id': 4, 'claim': 'Money left Indian shares over the last week', 'quote': 'Indian shares: money left over the last week', 'publisher': 'Money Flow', 'date': '2026-12-23', 'url': 'u', 'fresh': True, 'flow': ['Indian shares'], 'needs_second': True},
+    {'id': 5, 'claim': 'US inflation figures are due on 13 January 2027', 'quote': 'US consumer price inflation (CPI) is due on 13 January 2027', 'publisher': 'Agency calendars', 'date': '2026-12-24', 'url': 'u', 'fresh': True, 'official': True}]
+DATA = {'figures': {'us10y': [[d.isoformat(), v] for d, v in POINTS]}, 'flow': [{'name': n, 'week': 'out', 'month': 'out', 'date': '2026-12-23', 'confirmed': True} for n in ('Long-term US government bonds', 'Indian shares')]}
+
+
+def good():
+    say = 'The American government now pays more to borrow for ten years than it did a week ago, and that reaches India too in time.'
+    v = [({'type': 'line', 'series': 'us10y', 'days': 8, 'mark': 5}, [1]), ({'type': 'number', 'value': '3.8%', 'label': 'US prices, one year to November'}, [2]), ({'type': 'flow', 'rows': ['Long-term US government bonds']}, [3, 1]),
+         ({'type': 'chain', 'steps': ['US rates rise', 'The dollar pays more', 'Imports cost more rupees']}, [1]), ({'type': 'timeline', 'points': [{'date': '23 Dec 2026', 'label': 'US rate at 5.03%'}, {'date': '13 Jan 2027', 'label': 'US inflation'}]}, [1, 5])]
+    scenes = [{'heading': 'America pays above 5% to borrow', 'body': 'The rate was 4.84% on 15 December', 'narration': say, 'facts': f, 'visual': x} for x, f in v]
+    scenes[1].update(heading='US prices are up 3.8% in a year', body='Official figure for November', narration='Prices in America rose 3.8% in the year to November, so the central bank there still has work to do, and money there still pays more.'); scenes[2].update(heading='Money left long US bonds', body='Over the week and the month')
+    scenes[4].update(heading='New US price figures come in January', body='From the US labour statistics office', narration='The next official price figures from America are due on 13 January 2027, so that is the date to know. ' + rules.SPOKEN)
+    return {'story': 'US 10-year rate back above 5%', 'caption_hook': 'America now pays above 5% to borrow for ten years', 'caption': 'The US 10-year yield was 5.03% on 23 December.', 'scenes': scenes}
+
+
+class Money(unittest.TestCase):
+    def setUp(self): self.table = money.rows(FEED, {'us10y': POINTS})
+
+    def test_a_row_is_confirmed_only_by_an_official_figure_that_agrees(self):
+        self.assertTrue(self.table['us_treasury']['confirmed'])      # money left bonds and the yield rose
+        self.assertFalse(self.table['india_etf']['confirmed'])       # nothing official to compare with
+        falling = [(d, -v) for d, v in POINTS]
+        self.assertFalse(money.rows(FEED, {'us10y': falling})['us_treasury']['confirmed'])
+        self.assertFalse(money.rows(FEED, {'us10y': POINTS[:2]})['us_treasury']['confirmed'])   # too old to compare
+
+    def test_only_known_rows_with_a_direction_are_used(self): self.assertEqual(set(self.table), {'us_treasury', 'india_etf'})
+
+    def test_the_page_says_which_rows_need_a_second_source_and_never_gives_a_market_price(self):
+        text = money.flow_page(self.table)['text']
+        self.assertIn('Indian shares: money left over the last week and money showed no clear direction over the last month, to 23 December 2026. ' + money.UNCONFIRMED, text)
+        self.assertNotIn(money.UNCONFIRMED, text.split('Indian shares')[0])
+
+    def test_series_sentences_are_right(self):
+        text = money.series_page('us10y', POINTS)['text']
+        self.assertIn('was 5.03% on 23 December 2026, up from 4.90% on 16 December 2026', text)
+        self.assertIn('up from 4.84% on 15 December 2026, the lowest day', text)
+
+    def test_old_series_and_feeds_are_left_out(self):
+        keep = money.treasury, money.fed_table, money.eia_brent
+        money.treasury = lambda log: {'us10y': {D(2020, 1, 2): 2.0}}; money.fed_table = lambda u: {}; money.eia_brent = lambda: {}
+        try: self.assertEqual(money.official(lambda *_: None), {})
+        finally: money.treasury, money.fed_table, money.eia_brent = keep
+
+
+class Rules(unittest.TestCase):
+    def test_advice_forecasts_names_and_levels_are_caught(self):
+        for text in ('Investors should wait', 'It is a good time to enter', 'The rupee could fall further', 'Analysts expect gold, which may rise', 'Rates are likely to go up', 'Buy gold now', 'Reliance Industries fell',
+                     'NIFTYBEES saw buying', 'The Nifty 50 closed at 26,140', 'It gave investors a 12% return', 'Smart money is leaving', 'A bullish week', 'Consider buying bonds', 'Hedge funds sold', 'Follow for more',
+                     'Tata shares fell', 'If you had invested in 2020', 'More upside ahead', 'Oil is heading higher'):
+            self.assertTrue(rules.broken(text, 'Intel Invest'), text)
+
+    def test_plain_news_passes(self):
+        for text in ('The Federal Reserve raised its rate on 9 December to a range of 4 to 4.25%', 'Foreign investors put ₹30,684 crore into Indian shares up to 18 December', 'The rupee closed lower for a sixth day', 'Intel Invest',
+                     'US inflation figures are due on 13 January', 'Money left long-term US government bonds this week', 'Brent crude is above $90 a barrel', rules.SPOKEN, 'A stronger dollar makes imports cost more rupees', rules.FLOW_NOTE.replace('it is not a forecast', '')):
+            self.assertEqual(rules.broken(text, 'Intel Invest'), [], text)
+
+
+class Script(unittest.TestCase):
+    def found(self, change, facts=FACTS):
+        d = copy.deepcopy(good()); change(d); return ' '.join(reel.problems(d, facts, DATA))
+
+    def test_a_sound_script_passes(self): self.assertEqual(reel.problems(good(), FACTS, DATA), [])
+
+    def test_unsupported_numbers_are_caught_everywhere(self):
+        self.assertIn('60', self.found(lambda d: d['scenes'][1].__setitem__('heading', 'Prices rose for 60 months')))
+        self.assertIn('4.1', self.found(lambda d: d['scenes'][1]['visual'].__setitem__('value', '4.1%')))
+        self.assertIn('2029', self.found(lambda d: d['scenes'][4]['visual']['points'][1].__setitem__('date', '13 Jan 2029')))
+        self.assertIn('caption', self.found(lambda d: d.__setitem__('caption', 'It is now 7%.')))
+
+    def test_a_level_must_have_been_passed_the_way_it_says(self):
+        self.assertIn('6 ', self.found(lambda d: d['scenes'][0].__setitem__('heading', 'America pays above 6% to borrow')))
+        self.assertEqual(reel.rounded('under 5%', {'5.03'}), set()); self.assertEqual(reel.rounded('above 5%', {'5.03'}), {'5'}); self.assertEqual(reel.rounded('under 93', {'92.83'}), {'93'})
+
+    def test_a_money_flow_row_without_confirmation_needs_a_second_source(self):
+        def use(d): d['scenes'][2].update(facts=[4], visual={'type': 'flow', 'rows': ['Indian shares']}, heading='Money left Indian shares')
+        self.assertIn('second source', self.found(use))
+        def with_second(d): use(d); d['scenes'][2]['facts'] = [4, 2]
+        self.assertNotIn('second source', self.found(with_second))
+
+    def test_charts_and_rows_need_their_own_facts(self):
+        self.assertIn('own series', self.found(lambda d: d['scenes'][1].__setitem__('visual', {'type': 'line', 'series': 'us10y', 'days': 8})))
+        self.assertIn('not available', self.found(lambda d: d['scenes'][0]['visual'].__setitem__('series', 'brent')))
+        self.assertIn('not in a Money Flow fact', self.found(lambda d: d['scenes'][2]['visual'].__setitem__('rows', ['Indian shares'])))
+        self.assertIn('not a Money Flow row', self.found(lambda d: d['scenes'][2]['visual'].__setitem__('rows', ['Gold'])))
+
+    def test_the_closing_sentence_labels_and_jargon(self):
+        self.assertIn('must end with', self.found(lambda d: d['scenes'][4].__setitem__('narration', d['scenes'][0]['narration'])))
+        self.assertIn('only a label', self.found(lambda d: d['scenes'][3].__setitem__('heading', 'What it means for India')))
+        self.assertIn('foreign investors', self.found(lambda d: d['scenes'][3].__setitem__('body', 'FPIs sold this week')))
+
+    def test_the_news_itself_must_be_fresh(self): self.assertIn('fresh', self.found(lambda d: None, [{**f, 'fresh': False} for f in FACTS]))
+
+    def test_the_caption_carries_the_disclaimer_the_sources_and_the_flow_note(self):
+        c = reel.finish(good(), FACTS, DATA)['caption']
+        for part in (rules.DISCLAIMER, rules.FLOW_NOTE, 'US Treasury (23 Dec 2026)'): self.assertIn(part, c)
+        self.assertLess(len(c), 2200)
+
+
+class Facts(unittest.TestCase):
+    PAGE = {'publisher': 'Example', 'url': 'https://example.com', 'text': 'The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent.', 'at': dt.datetime(2026, 12, 9, tzinfo=news.IST)}
+
+    def test_the_feds_fractions_are_read(self):
+        f = {'source': 1, 'quote': 'decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent', 'claim': 'The Fed raised its rate to a range of 4 to 4.25 percent on 9 December 2026'}
+        self.assertEqual(len(news.check_facts([f], [self.PAGE])[0]), 1)
+        self.assertEqual(news.check_facts([{**f, 'claim': 'The Fed raised its rate to 4.5 percent'}], [self.PAGE])[0], [])
+        self.assertEqual(news.check_facts([{**f, 'quote': f['quote'].replace('raise', 'lower')}], [self.PAGE])[0], [])
+
+    def test_only_the_publishers_own_site_is_opened(self):
+        for url in ('http://bea.gov/a', 'https://bea.gov.evil.example/a', 'https://evil.example/bea.gov', 'file:///etc/passwd'): self.assertFalse(news.on_domain(url, 'bea.gov'))
+        self.assertTrue(news.on_domain('https://www.bea.gov/news', 'bea.gov'))
+
+    def test_a_release_date_is_found_on_a_government_page(self):
+        self.assertEqual(news.stated_date('<p>EMBARGOED UNTIL RELEASE AT 8:30 a.m. EST, Wednesday, December 23, 2020</p>').date(), D(2020, 12, 23))
+
+
+class Edits(unittest.TestCase):
+    def setUp(self):
+        self.keep = reel.verdict; self.old = reel.finish(good(), FACTS, DATA); self.old['made_on'] = '2026-12-20'
+
+    def tearDown(self): reel.verdict = self.keep
+
+    def test_exact_words_are_used_and_checked(self):
+        reel.verdict = lambda *a: (True, [])
+        d = reel.revise(copy.deepcopy(self.old), edits='4 heading: Imports cost more rupees || caption: The yield was 5.03%.')
+        self.assertEqual((d['scenes'][3]['heading'], d['caption_text'], d['made_on'], d['second_check'], d['data']), ('Imports cost more rupees', 'The yield was 5.03%.', '2026-12-20', True, DATA))
+        for bad in ('4 body: It costs 900 crore', '4 heading: Good time to buy gold'):
+            with self.assertRaises(reel.NoNews): reel.revise(copy.deepcopy(self.old), edits=bad)
+
+    def test_a_day_without_the_second_model_is_said_on_the_draft(self):
+        def spent(*a): raise reel.LimitReached('x')
+        reel.verdict = spent
+        d = reel.revise(copy.deepcopy(self.old), edits='4 heading: Imports cost more rupees')
+        self.assertFalse(d['second_check']); self.assertIn('checked by code only', reel.sources_page(d))
+
+
+class Publishing(unittest.TestCase):
+    def test_only_the_approved_video_goes_out(self):
+        import hashlib, json, os, tempfile
+        keep, env = reel.OUT, dict(os.environ); reel.OUT = Path(tempfile.mkdtemp())
+        d = reel.finish(good(), FACTS, DATA)
+        (reel.OUT / 'script.json').write_text(json.dumps(d)); (reel.OUT / 'caption.txt').write_text(d['caption']); (reel.OUT / 'reel.mp4').write_bytes(b'approved')
+        try:
+            with self.assertRaises(RuntimeError): reel.reviewed()           # the switch is off
+            os.environ['ENABLE_PUBLISH'] = 'true'; os.environ['APPROVED_SHA256'] = hashlib.sha256(b'approved').hexdigest()
+            self.assertEqual(reel.reviewed()['story'], d['story'])
+            (reel.OUT / 'reel.mp4').write_bytes(b'another')
+            with self.assertRaises(RuntimeError): reel.reviewed()
+        finally: reel.OUT = keep; os.environ.clear(); os.environ.update(env)
+
+
+class Checker(unittest.TestCase):
+    """The independent check counts only if it went line by line and found every line at the right stage."""
+
+    def test_verdict(self):
+        line = {'line': 'x', 'supported': True, 'same_stage': True}; ask = reel.ask_json
+
+        def verdict(reply):
+            reel.ask_json = lambda *a: reply
+            try: return reel.verdict(FACTS, good())[0]
+            finally: reel.ask_json = ask
+        self.assertTrue(verdict({'lines': [line] * 14, 'pass': True, 'issues': []}))
+        self.assertFalse(verdict({'lines': [line] * 13 + [{**line, 'supported': False}], 'pass': True, 'issues': []}))
+        self.assertFalse(verdict({'lines': [], 'pass': True, 'issues': []})); self.assertFalse(verdict('yes'))
+
+
+if __name__ == '__main__':
+    unittest.main()

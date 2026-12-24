@@ -1,11 +1,85 @@
-# Channel settings for Intel Invest (global markets news).
-brand_name: ""
-instagram_handle: ""
-youtube_handle: ""
-audience: Indian retail investors following global markets
-formats:
-  daily_reel: 30 seconds, one market move and why it happened, with sources
-rules:
-  - News and education only. No buy, sell or target-price calls, no stock tips (SEBI rules on investment advice).
-  - Name the source and date of every number.
-  - Add "Not investment advice" in the caption.
+# Everything about this channel that can change without touching the code.
+
+# --- The name on the videos: change it here and nowhere else ---
+brand_name: Intel Invest
+under_name: Global money, seen from India
+
+hashtags: "#economy #globalmarkets #moneyflow"
+audience: people in India who follow money and the economy but don't work in finance
+voice: Sadaltager
+say: >
+  Say RBI, US and SEBI letter by letter. Say "PCE" letter by letter. Hormuz is hor-MOOZ. Crore is said "krohr", lakh is said "laakh".
+  Say 5.03 percent as "five point zero three percent" and 4.25 percent as "four point two five percent".
+
+# Names a viewer would not know, and what the videos say instead.
+plain_names:
+  FOMC: the Federal Reserve
+  FPI, FPIs, FII or FIIs: foreign investors
+  PCE price index: the Federal Reserve's preferred inflation gauge
+  yield curve: the gap between short and long rates
+  basis points or bps: points
+  hawkish or dovish: leaning towards higher or lower rates
+  liquidity: cash in the system
+
+# --- What counts as news for this channel: the wider economy and money between countries, never a company or a stock ---
+lookback_days: 5        # how old a feed item may be
+fresh_days: 3           # the page that carries the news itself must be this new
+topics: [Fed, Federal Reserve, FOMC, RBI, Reserve Bank, ECB, Bank of Japan, Bank of England, repo rate, interest rate, interest rates, rate hike, rate cut,
+  inflation, CPI, PCE, WPI, retail prices, consumer prices, GDP, growth, jobs report, unemployment, payrolls, rupee, dollar, yen, yuan, euro, forex, foreign exchange reserves,
+  FPI, FPIs, FII, FIIs, foreign investors, foreign portfolio, bond yields, treasury yields, yields, bonds, G-sec, government bonds, crude, oil prices, Brent, OPEC, Hormuz,
+  gold, trade deficit, current account, fiscal deficit, exports, imports, tariff, tariffs, monsoon, global markets, emerging markets, personal income, personal consumption]
+skip_topics: [stocks to buy, stock to buy, stocks to watch, stock picks, target price, price target, buy or sell, multibagger, IPO, GMP, listing, Q1 results, Q2 results, Q3 results, Q4 results,
+  dividend, bonus issue, stock split, trade setup, technical view, breakout, intraday, F&O, horoscope, lottery, holiday, gold rate today, gold price today, silver price today, petrol price today,
+  brokerages, brokerage, top gainers, share price, shares jump, shares fall, cricket, film]
+
+# --- Where it reads the news: official agencies first, then newspapers. Every feed and page must be open to readers without a captcha or sign-in ---
+publishers:
+  - name: US Bureau of Economic Analysis
+    domain: bea.gov
+    official: true
+    feeds: ["https://apps.bea.gov/rss/rss.xml"]
+  - name: US Federal Reserve
+    domain: federalreserve.gov
+    official: true
+    feeds: ["https://www.federalreserve.gov/feeds/press_monetary.xml"]
+  - name: US Bureau of Labor Statistics
+    domain: bls.gov
+    official: true
+    feeds: ["https://www.bls.gov/feed/bls_latest.rss"]
+  - name: US Energy Information Administration
+    domain: eia.gov
+    official: true
+    feeds: ["https://www.eia.gov/rss/todayinenergy.xml"]
+  - name: European Central Bank
+    domain: ecb.europa.eu
+    official: true
+    feeds: ["https://www.ecb.europa.eu/rss/press.html"]
+  - name: Press Information Bureau
+    domain: pib.gov.in
+    official: true
+    feeds: ["https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"]
+  - name: The Hindu
+    domain: thehindu.com
+    feeds: ["https://www.thehindu.com/business/markets/feeder/default.rss", "https://www.thehindu.com/business/Economy/feeder/default.rss"]
+  - name: The Hindu BusinessLine
+    domain: thehindubusinessline.com
+    feeds: ["https://www.thehindubusinessline.com/markets/feeder/default.rss", "https://www.thehindubusinessline.com/economy/feeder/default.rss", "https://www.thehindubusinessline.com/money-and-banking/feeder/default.rss"]
+  - name: Business Standard
+    domain: business-standard.com
+    feeds: ["https://www.business-standard.com/rss/markets-106.rss", "https://www.business-standard.com/rss/economy-102.rss", "https://www.business-standard.com/rss/finance-103.rss"]
+  - name: Hindustan Times
+    domain: hindustantimes.com
+    feeds: ["https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml"]
+  - name: Deccan Herald
+    domain: deccanherald.com
+    feeds: []
+    sections: [{page: "https://www.deccanherald.com/business/markets", path: /business/}, {page: "https://www.deccanherald.com/business/economy", path: /business/}]
+  - name: The Economic Times
+    domain: economictimes.indiatimes.com
+    feeds: ["https://economictimes.indiatimes.com/markets/forex/rssfeeds/1150221130.cms", "https://economictimes.indiatimes.com/news/economy/rssfeeds/1373380680.cms"]
+  - name: Mint
+    domain: livemint.com
+    feeds: ["https://www.livemint.com/rss/economy", "https://www.livemint.com/rss/markets"]
+  - name: ETV Bharat
+    domain: etvbharat.com
+    feeds: []

@@ -21,10 +21,12 @@ Add these in the repo: Settings > Secrets and variables > Actions. Or run `bash 
 | Name | Example | Notes |
 | --- | --- | --- |
 | BRAND_NAME | Perpetual Happiness | Shown on the videos |
+| HASHTAGS | #economy #globalmarkets #moneyflow | Optional; replaces the line in `channel.yml` |
 | IG_HANDLE | perpetualhappiness | Without the @; the connection check confirms the token reaches this handle |
 | YT_PRIVACY | private | Leave unset or private until the first uploads look right, then public |
 | AMAZON_TAG | yourtag-21 | Shop intel only |
-| ENABLE_PUBLISH | true | Set only after reviewing previews |
+| ENABLE_PUBLISH | true | Set only after reviewing a draft. Nothing posts without it, and nothing posts by itself with it |
+| ENABLE_SCHEDULE | true | A draft at 8 AM India time, Monday to Friday, only while the repository is private |
 | ENABLE_YOUTUBE | true | Set only once the YouTube secrets pass the check |
 
 ## Android app repo (later)

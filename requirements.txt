@@ -1,0 +1,4 @@
+requests>=2.32,<3
+Pillow>=11,<14
+numpy>=1.26,<3
+PyYAML>=6,<7

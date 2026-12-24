@@ -1,0 +1,66 @@
+name: Show latest Instagram post
+
+# Read-only: shows the newest post's link, time and caption on the run page. It never posts.
+on:
+  workflow_dispatch:
+    inputs:
+      sound:
+        description: Also listen to the end of the posted Reel, as Instagram plays it
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read the newest post
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        shell: bash
+        run: |
+          [[ "$ACCOUNT_ID" =~ ^[0-9]+$ && -n "$ACCESS_TOKEN" ]] || { echo "::error::Add IG_USER_ID and IG_ACCESS_TOKEN first."; exit 1; }
+          response=$(mktemp); trap 'rm -f "$response"' EXIT
+          status=$(curl --silent --max-time 20 --oauth2-bearer "$ACCESS_TOKEN" --output "$response" --write-out '%{http_code}' \
+            "https://graph.facebook.com/$API_VERSION/$ACCOUNT_ID/media?fields=id,permalink,timestamp,media_product_type,caption&limit=1")
+          [[ "$status" == "200" ]] || { echo "::error::Meta returned HTTP $status."; exit 1; }
+          link=$(jq -r '.data[0].permalink // "none" | select(test("^https://www\\.instagram\\.com/")) // "none"' "$response")
+          when=$(jq -r '.data[0].timestamp // "unknown" | gsub("[^0-9T:+-]"; "")' "$response")
+          kind=$(jq -r '.data[0].media_product_type // "unknown" | gsub("[^A-Z_]"; "")' "$response")
+          id=$(jq -r '.data[0].id // "" | gsub("[^0-9]"; "")' "$response")
+          echo "::notice::Newest post $id ($kind) at $when: $link"
+          { echo "### Newest post"; echo; echo "- Link: $link"; echo "- Posted: $when"; echo "- Type: $kind"; echo; echo '```';
+            jq -r '.data[0].caption // ""' "$response" | sed 's/```//g'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # The caption's last line, so the run page shows the hashtags without opening the summary.
+          tags=$(jq -r '.data[0].caption // "" | split("\n") | last | gsub("[^#A-Za-z0-9_ ]"; "")' "$response")
+          echo "::notice::Caption's last line: $tags"
+
+  sound:
+    if: ${{ inputs.sound }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the listening tools
+        uses: ./.github/actions/sound-tools
+      - name: Listen to the newest post
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        shell: bash
+        run: |
+          curl --silent --fail --max-time 20 --oauth2-bearer "$ACCESS_TOKEN" "https://graph.facebook.com/$API_VERSION/$ACCOUNT_ID/media?fields=media_url&limit=1" -o m.json || { echo "::error::Meta did not answer."; exit 1; }
+          url=$(jq -r '.data[0].media_url // "" | select(test("^https://[a-z0-9.-]+\\.(cdninstagram\\.com|fbcdn\\.net)/"))' m.json); rm m.json
+          [[ -n "$url" ]] || { echo "::error::Instagram gives no video address for this post."; exit 1; }
+          curl --silent --fail --max-time 90 "$url" -o live.mp4 || { echo "::error::The video did not download."; exit 1; }
+          python listen.py live.mp4

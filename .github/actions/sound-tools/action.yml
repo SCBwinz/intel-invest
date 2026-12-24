@@ -1,0 +1,20 @@
+name: Video and listening tools
+description: ffmpeg, the Python packages and the offline recognisers that time the captions and listen to the voice
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        # A package mirror sometimes hangs, so each try has a limit.
+        for try in 1 2 3; do
+          command -v ffmpeg >/dev/null && break
+          sudo timeout -k 5 100 bash -c 'apt-get update -qq -o Acquire::http::Timeout=20 && apt-get install -y -qq --no-install-recommends -o Acquire::http::Timeout=20 ffmpeg' >/dev/null 2>&1 || echo "Try $try did not finish."
+        done
+        command -v ffmpeg && command -v ffprobe
+        pip install -q -r requirements.txt
+        pip install -q pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
+        # The recogniser that listens to the voice: sherpa-onnx and Whisper tiny.en, from the project's own releases.
+        pip install -q sherpa-onnx==2.0.4 && mkdir -p /tmp/listen && cd /tmp/listen &&
+          curl -sSfL --retry 3 --max-time 180 -o m.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.en.tar.bz2 &&
+          echo '2bd6cf965c8bb3e068ef9fa2191387ee63a9dfa2a4e37582a8109641c20005dd  m.tar.bz2' | sha256sum -c --quiet && tar xjf m.tar.bz2 && rm m.tar.bz2 ||
+          echo "::warning::The speech recogniser was not installed; the voice will be checked by lining it up with the script."

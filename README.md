@@ -1,11 +1,34 @@
 # Intel Invest
 
-Automated short-video pipeline for Intel Invest, owned by Mr Subhash Burad (SCBwinz).
+Macro news as a 40 to 55 second Reel, seen from India, with Money Flow's reading beside the official figures. Owned by Mr Subhash Burad (SCBwinz). News and education only: no investment advice, no forecasts, no company, fund or share is ever named.
 
-- `channel.yml`: brand, audience, formats and content rules.
-- `SECRETS.md`: the secrets and variables to add under Settings > Secrets and variables > Actions.
-- `.github/workflows/check-connections.yml`: run it from the Actions tab after adding secrets; it checks Gemini, Cloudinary, Instagram and YouTube without printing any secret.
-- `docs/`: the website for GitHub Pages (home and privacy policy, which Google asks for before the YouTube upload app can leave Testing).
-- `scripts/`: `set_secrets.sh` saves secrets from a laptop with the GitHub CLI; `make_pages.py` rebuilds `docs/` if the brand name changes.
+## How a Reel is made
 
-Next: add the secrets, run **Check service connections**, then the video pipeline (adapted from AI Lingo) is added here.
+1. **Figures.** `money.py` reads US Treasury yields, the Federal Reserve's rupee and dollar rates and the US energy agency's Brent price from the offices that publish them, and Money Flow's direction words from its public feed. A Money Flow row counts as confirmed only when an official figure moved the matching way over the same days. Any other row can be used only beside a second source that says the same. Money Flow's prices are never shown.
+2. **News.** `news.py` reads the feeds in `channel.yml`, official agencies first, and opens the pages it needs. It obeys each site's robots.txt and skips any page that asks for a captcha or a sign-in.
+3. **Facts.** Every fact needs a quote that is on its page, word for word, and every number in the fact must be in that quote.
+4. **Script.** Gemini writes five scenes from those facts only. `rules.py` rejects advice, forecasts, company names, tickers, index levels, return claims and hype. Code checks every number on screen, spoken and in the caption. A different Gemini model then reads it line by line against the quotes.
+5. **Voice and video.** Gemini reads it aloud. A small offline recogniser checks that the voice reaches the last word, in the voice and again in the finished video, which holds quietly after it. `draw.py` draws everything: a chart of the official figures, money in and out, bars, dates and steps, with the source and date under each scene.
+6. **No sound news, no Reel.** The saved log then says why.
+
+## Everyday use
+
+- **Make Reel** (Actions tab) makes a draft. It never posts.
+- **While this repository is public**, a draft is locked before it is saved, so nobody can see it before it is approved. Make a key pair with `openssl req -x509 -newkey rsa:3072 -nodes -days 7 -subj /CN=reviewer -keyout key.pem -out seal.pem`, paste `base64 -w0 seal.pem` in the **seal** box, and open the result with `openssl cms -decrypt -inform DER -in draft.sealed -inkey key.pem -out draft.tgz`. Keep `key.pem` out of this repository. In a private repository none of this is needed: drafts are saved open in the `previews` branch.
+- To change a draft, give its `script.json` in **draft** (or, in a private repository, its run ID in **revise_run**) and either plain-words **changes** or exact **edits**, such as `3 voice: ... || 4 heading: ... || caption: ...`.
+- A whole script can be brought in **script** as JSON: `sources` (a publisher from `channel.yml` with its `url`, or a publisher from `money.py` with its `series`), `facts` (source number, quote, claim), then `story`, `caption_hook`, `caption` and five `scenes` that list their facts by number.
+- To post an approved draft, put its `reel.mp4`, `cover.jpg`, `caption.txt` and `script.json` in `approved/<run ID>/` on the `approved` branch, then run **Publish approved Reel** with that run ID and the video's SHA-256. It works only when `ENABLE_PUBLISH` is `true`. It refuses any other video, a draft over 4 days old, a second post on the same day and a video that is already posted.
+- **Check sources** shows which feeds and figures can be read. **Check service connections** tests the keys. **Show latest Instagram post** only reads.
+
+## Settings
+
+- Name on the videos, hashtags, voice, topics and feeds: `channel.yml`. The rules on wording, and the disclaimer: `rules.py`.
+- Keys and switches: see `SECRETS.md`. Switches are off unless set to `true`: `ENABLE_PUBLISH`, `ENABLE_YOUTUBE`, and `ENABLE_SCHEDULE` (a draft at 8 AM India time, Monday to Friday, only while the repository is private). There is no switch that posts without approval.
+
+## Where the figures may come from
+
+Only from offices whose figures are free to reuse: the US Treasury, the Federal Reserve, the Bureau of Economic Analysis, the Bureau of Labor Statistics and the Energy Information Administration. Not from FRED, Yahoo Finance or an exchange, because their terms limit republishing. A newspaper's figure is given as that newspaper's report, with its name and date.
+
+## Checks
+
+`python -m unittest discover tests` tests the rules, the facts and the script checks. `python reel.py render-test` draws a sample without any key.

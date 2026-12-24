@@ -1,0 +1,120 @@
+name: Make Reel
+
+# Makes one draft Reel from today's macro news, official figures and Money Flow, checks it, and saves it for review.
+# It never posts. While this repository is public, a draft is locked before it is saved, so that nobody sees it before it is
+# approved: the run needs the public certificate of whoever will review it (the "seal" box), and the log stays inside the
+# locked file too. In a private repository drafts are saved as they are.
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Optional - what the Reel should be about, in a few words (for example, oil and the rupee)
+        type: string
+        default: ''
+      seal:
+        description: While the repository is public - the reviewer's certificate, as one line of base64 (see the README)
+        type: string
+        default: ''
+      script:
+        description: Optional - a whole script with its sources, as JSON (see the README)
+        type: string
+        default: ''
+      revise_run:
+        description: Optional, private repository only - the run ID of a draft to change
+        type: string
+        default: ''
+      draft:
+        description: Optional - the script.json of a draft to change
+        type: string
+        default: ''
+      changes:
+        description: What to change in that draft, in plain words
+        type: string
+        default: ''
+      edits:
+        description: 'Or exact wording for that draft, with || between them, such as 3 voice: ... || caption: ...'
+        type: string
+        default: ''
+  schedule:
+    - cron: '30 2 * * 1-5'   # 08:00 India time, Monday to Friday; runs only when ENABLE_SCHEDULE is true and the repository is private
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intel-invest-reel
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: ${{ github.event_name == 'workflow_dispatch' || (vars.ENABLE_SCHEDULE == 'true' && github.event.repository.private) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    env:
+      PYTHONUNBUFFERED: '1'
+      OPEN_REPO: ${{ !github.event.repository.private }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check who can open the draft
+        shell: bash
+        run: |
+          # Inputs are read from the event file, never through a step's environment, which GitHub prints in the log.
+          jq -r '.inputs.seal // ""' "$GITHUB_EVENT_PATH" | base64 -d > "$RUNNER_TEMP/seal.pem" 2>/dev/null || true
+          if [[ "$OPEN_REPO" == "true" ]]; then
+            openssl x509 -in "$RUNNER_TEMP/seal.pem" -noout -checkend 0 >/dev/null 2>&1 ||
+              { echo "::error::This repository is public, so a draft would be public too. Make the repository private, or give a certificate to lock the draft with."; exit 1; }
+          fi
+      - name: Install the video and listening tools
+        timeout-minutes: 8
+        uses: ./.github/actions/sound-tools
+      - name: Get the draft to change
+        shell: bash
+        run: |
+          run=$(jq -r '.inputs.revise_run // ""' "$GITHUB_EVENT_PATH")
+          [[ -z "$run" ]] && exit 0
+          [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::Enter the numeric run ID of the draft."; exit 1; }
+          git show "origin/previews:previews/$run/script.json" > revise.json || { echo "::error::No open draft from that run is in the previews branch."; exit 1; }
+      - name: Find the news, check it, write, voice and draw the Reel
+        id: make
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HASHTAGS: ${{ vars.HASHTAGS }}
+          GEMINI_WRITERS: ${{ vars.GEMINI_WRITERS }}
+          GEMINI_CHECKERS: ${{ vars.GEMINI_CHECKERS }}
+          TTS_MODEL: ${{ vars.TTS_MODEL || 'gemini-3.8-flash-tts' }}
+          TTS_VOICE: ${{ vars.TTS_VOICE }}
+        run: |
+          mkdir -p output
+          ok=0; python reel.py preview > output/log.txt 2>&1 || ok=1
+          echo "failed=$ok" >> "$GITHUB_OUTPUT"
+          if [[ "$OPEN_REPO" == "true" ]]; then echo "The log is kept with the draft."; else sed 's/^::/: :/' output/log.txt; fi
+      - name: Lock the draft while the repository is public
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/preview"; mkdir -p "$out"
+          for f in reel.mp4 cover.jpg caption.txt script.json sources.md log.txt; do [[ -f "output/$f" ]] && cp "output/$f" "$out/"; done
+          if [[ "$OPEN_REPO" == "true" ]]; then
+            tar -C "$out" -czf "$RUNNER_TEMP/draft.tgz" . && rm -r "$out" && mkdir "$out"
+            openssl cms -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/draft.tgz" -out "$out/draft.sealed" "$RUNNER_TEMP/seal.pem" && rm "$RUNNER_TEMP/draft.tgz"
+          fi
+      - name: Save it to the previews branch
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash scripts/save_preview.sh "$RUNNER_TEMP/preview"
+      - name: Say how it went
+        if: ${{ !cancelled() }}
+        env:
+          MADE: ${{ steps.make.outputs.made }}
+          FAILED: ${{ steps.make.outputs.failed }}
+        run: |
+          if [[ "$FAILED" == "1" ]]; then echo "::error::The run stopped before a draft was ready. The reason is in the saved log."; exit 1; fi
+          if [[ "$MADE" == "true" ]]; then echo "::notice::Draft ready in the previews branch, folder previews/$GITHUB_RUN_ID."; else echo "::notice::No draft this time. The reason is in the saved log."; fi

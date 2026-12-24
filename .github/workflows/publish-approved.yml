@@ -1,0 +1,100 @@
+name: Publish approved Reel
+
+# Posts one Reel that the channel's owner has watched and approved. The approved files are put on the "approved" branch, in a
+# folder named by the draft's run ID, and the run is given the video's SHA-256, so nothing but that exact video can go out.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The draft's run ID, which is the folder name on the approved branch
+        required: true
+        type: string
+      sha256:
+        description: The SHA-256 of the approved reel.mp4
+        required: true
+        type: string
+      hashtags:
+        description: Optional - replace the caption's hashtag line for this post
+        type: string
+        default: ''
+      approved:
+        description: The owner watched this Reel and said yes to posting it
+        required: true
+        type: boolean
+        default: false
+
+concurrency:
+  group: intel-invest-reel
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  explain:
+    # Without this, a run with posting off just reads "skipped". It only says why; it never posts.
+    if: ${{ !(inputs.approved && vars.ENABLE_PUBLISH == 'true' && github.ref_name == github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Say why nothing was posted
+        env:
+          APPROVED: ${{ inputs.approved }}
+          SWITCH: ${{ vars.ENABLE_PUBLISH }}
+          AS_SECRET: ${{ secrets.ENABLE_PUBLISH != '' }}
+        run: |
+          if [[ "$APPROVED" != "true" ]]; then echo "::error::Nothing was posted: the approval box was not ticked."
+          elif [[ "$SWITCH" == "true" ]]; then echo "::error::Nothing was posted: run this from the main branch."
+          elif [[ -n "$SWITCH" ]]; then echo "::error::Nothing was posted: the variable ENABLE_PUBLISH is there, but its value is not true."
+          elif [[ "$AS_SECRET" == "true" ]]; then echo "::error::Nothing was posted: ENABLE_PUBLISH is saved as a secret. Add it under the Variables tab instead."
+          else echo "::error::Nothing was posted: the variable ENABLE_PUBLISH is not set in this repository."; fi
+          exit 1
+
+  post:
+    if: ${{ inputs.approved && vars.ENABLE_PUBLISH == 'true' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+      ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
+      YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+      IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+      POST_HASHTAGS: ${{ inputs.hashtags }}
+      APPROVED_SHA256: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt
+      - name: Get the approved files
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$APPROVED_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "::error::Enter the numeric run ID and the video's SHA-256."; exit 1; }
+          git fetch -q --depth 1 origin approved || { echo "::error::There is no approved branch yet."; exit 1; }
+          mkdir -p output
+          for f in reel.mp4 cover.jpg caption.txt script.json; do git show "FETCH_HEAD:approved/$RUN_ID/$f" > "output/$f" || { echo "::error::$f is missing from the approved folder."; exit 1; }; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Post to Instagram
+        id: instagram
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: python reel.py publish-instagram
+      - name: Post to YouTube
+        if: ${{ !cancelled() && vars.ENABLE_YOUTUBE == 'true' && (steps.instagram.outcome == 'success' || steps.instagram.outcome == 'failure') }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          git pull --ff-only
+          python reel.py publish-youtube

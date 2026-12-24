@@ -1,0 +1,47 @@
+name: Check sources
+
+# Reads every feed and official figure the channel uses, opens one page from each feed, and writes what worked to
+# source-check.md on the previews branch. It uses no secret and posts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: Optional - pages to try opening too, with spaces between them
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intel-invest-sources
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt
+      - name: Read the feeds, the figures and Money Flow
+        run: python scripts/check_sources.py
+      - name: Save the report to the previews branch
+        run: |
+          cp output/source-check.md "$RUNNER_TEMP/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin previews >/dev/null; then
+            git fetch -q origin previews && git checkout -q -f -B previews origin/previews
+          else
+            git checkout -q --orphan previews && git rm -rqf . && git clean -fdxq
+          fi
+          cp "$RUNNER_TEMP/source-check.md" source-check.md
+          git add source-check.md
+          git commit -qm "Source check, run $GITHUB_RUN_ID" || { echo "Nothing new."; exit 0; }
+          git push -q origin previews
