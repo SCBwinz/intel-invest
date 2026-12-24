@@ -76,3 +76,9 @@ publishers:
   - name: ETV Bharat
     domain: etvbharat.com
     feeds: []
+  - name: The Hans India
+    domain: thehansindia.com
+    feeds: []
+  - name: Goa Chronicle
+    domain: goachronicle.com
+    feeds: []
