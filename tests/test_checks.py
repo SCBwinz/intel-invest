@@ -2,7 +2,7 @@
 import copy, datetime as dt, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import money, news, reel, rules
+import money, news, reel, rules, trends
 
 D = dt.date
 POINTS = [(D(2026, 12, 14), 4.86), (D(2026, 12, 15), 4.84), (D(2026, 12, 16), 4.90), (D(2026, 12, 17), 4.99), (D(2026, 12, 18), 4.98), (D(2026, 12, 21), 5.02), (D(2026, 12, 22), 5.02), (D(2026, 12, 23), 5.03)]
@@ -214,6 +214,37 @@ class Checker(unittest.TestCase):
         self.assertTrue(verdict({'lines': [line] * 14, 'pass': True, 'issues': []}))
         self.assertFalse(verdict({'lines': [line] * 13 + [{**line, 'supported': False}], 'pass': True, 'issues': []}))
         self.assertFalse(verdict({'lines': [], 'pass': True, 'issues': []})); self.assertFalse(verdict('yes'))
+
+
+FED_PAGE = ('2026 Date | Increase | Decrease | Level (%) | // December 10 | 25 | 0 | 4.00-4.25 | // September 17 | 25 | 0 | 3.75-4.00 | // Back to year navigation '
+            '2025 Date | Increase | Decrease | Level (%) | // December 11 | 0 | 25 | 3.50-3.75 | // October 30 | 0 | 25 | 3.75-4.00 | // September 18 | 0 | 25 | 4.00-4.25 | // Back to year navigation '
+            '2020 Date | Increase | Decrease | Level (%) | // March 16 | 0 | 100 | 0-0.25 | // March 4 * | 0 | 50 | 1.00-1.25 | // Back to year')
+
+
+class Trends(unittest.TestCase):
+    def test_fed_table(self):
+        rows = trends.fed_changes(FED_PAGE)
+        self.assertEqual(rows[-1], (dt.date(2026, 12, 10), 4.0, 4.25))
+        self.assertEqual(rows[1], (dt.date(2020, 3, 16), 0.0, 0.25))
+        self.assertEqual(trends.fed_medians('2026 | 2027 | 2028 | 2029 | Longer run | Federal funds rate | 4.1 | 4.6 | 4.1 | 3.6 | 3.4 | 4.1 |'), {2026: 4.1, 2027: 4.6, 2028: 4.1, 2029: 3.6})
+
+    def test_month_ends_leave_out_the_running_month(self):
+        this = trends.today().replace(day=1); last = this - dt.timedelta(days=1)
+        self.assertEqual(trends.month_ends([(last - dt.timedelta(days=3), 1.0), (last, 2.0), (this, 3.0)], 4), [(last, 2.0)])
+
+    def test_forecasts_only_as_someones_and_never_for_an_asset(self):
+        self.assertEqual(rules.broken('Its own officials forecast 4.6% by the end of 2027.', forecast=True), [])
+        self.assertEqual(rules.broken('Forecasters surveyed by the RBI expect 94 by the end of March.', forecast=True), [])
+        for x in ('The forecast is 95 rupees.', 'Forecasters surveyed by the RBI see gold higher: that is their forecast.', 'Officials say shares will rise.'):
+            self.assertTrue(rules.broken(x, forecast=True), x)
+        self.assertTrue(rules.broken('Officials forecast 4.6% by the end of 2027.'))   # not in a news edition
+        self.assertEqual(rules.broken('Nobody publishes a consensus forecast for this one.'), [])
+
+    def test_kept_records_are_whole(self):
+        for r in trends.KEPT['foreign_investors'] + trends.KEPT['background']:
+            self.assertTrue(r['url'].startswith('https://') and r['domain'] in r['url'] and len(r['quote']) > 20, r)
+        for r in trends.KEPT['foreign_investors']: self.assertEqual(r['crore'] > 0, r['shown'].startswith('+'))
+        self.assertTrue(set(trends.KEPT['rupee_forecast']) >= {'whose', 'publisher', 'url', 'published', 'read_on', 'good_until', 'points'})
 
 
 if __name__ == '__main__':

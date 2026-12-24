@@ -342,6 +342,7 @@ Return only JSON {{"lines": [{{"line": "its first words", "fact": id or null, "s
 # ---------- The trends edition ----------
 
 ASSETS = ['US dollar', 'Bonds already issued', 'New bonds and deposits', 'Rupee', 'Gold', 'Indian shares']
+COUNTED = re.compile(r'\b(?:two|three|four|five|[2-5])(?= (?:\w+ )?(?:charts|trends|dates|pictures|questions|assets)\b)', re.I)   # "three charts" counts what the video itself shows
 USUAL = re.compile(r'\b(?:usually|often|tends?|sometimes|in the past|either way|can go)\b', re.I)
 FORECAST_RULE = ("One exception to the rule on forecasts: a fact marked \"forecast\": true is a published forecast of the Federal Reserve's rate or of the rupee. Give it as the forecast of whoever made it, in the "
                  "same sentence (\"Federal Reserve officials themselves forecast 4.6% by the end of 2027\"), and never as what will happen. Never forecast shares, gold, bonds or an index.")
@@ -546,7 +547,7 @@ def problems(d, facts, data=None):
         for x in (x for key in ('heading', 'body', 'narration') for x in rules.sentences(s[key])):
             if figures(x) & (ahead - held([f['id'] for f in mine if not f.get('forecast')])) and not rules.FORECASTER.search(x): out.append(f'scene {n}: say whose forecast it is in the same sentence: "{x[:60]}"')
         shown, known = [s['heading'], s['body'], s['narration']] + ([] if bad else visual_strings(s['visual'])), held(ids)
-        extra = set().union(*(figures(x) - rounded(x, known) for x in shown)) - known
+        extra = set().union(*(figures(COUNTED.sub(' ', x) if wanted else x) - rounded(x, known) for x in shown)) - known
         if ids and extra: out.append(f'scene {n}: {", ".join(sorted(extra))} is not in the facts the scene lists')
         if re.sub(r"[^a-z' ]", '', s['heading'].lower()).strip() in LABELS: out.append(f'scene {n}: the heading is only a label')
         if news.flat(s['body']).strip(' .') in news.flat(s['narration']): out.append(f'scene {n}: the body repeats the narration')
@@ -554,7 +555,7 @@ def problems(d, facts, data=None):
     if not low <= total <= high: out.append(f'the narration has {total} words in all; keep it between {low + 8} and {high - 8}')
     if kinds and len(kinds) < 3: out.append('use at least three different kinds of visual')
     known = held(used)   # the caption can use any fact the scenes use
-    extra = set().union(*(figures(x) - rounded(x, known) for x in (d['caption_hook'], d['caption'], d['story']))) - known
+    extra = set().union(*(figures(COUNTED.sub(' ', x) if wanted else x) - rounded(x, known) for x in (d['caption_hook'], d['caption'], d['story']))) - known
     if used and extra: out.append(f'the caption or story name has {", ".join(sorted(extra))}, which no listed fact holds')
     everything = [('caption', d['caption_hook'] + '. ' + d['caption'] + '. ' + d['story'])] + \
         [(f'scene {n}', '. '.join([s['heading'], s['body'], s['narration']] + (visual_strings(s['visual']) if isinstance(s.get('visual'), dict) and s['visual'].get('type') != 'line' else [])))
@@ -662,9 +663,10 @@ def hashtags():
 
 
 def credit(facts):
-    """'US Treasury (23 Dec 2026), The Hindu (21 Dec 2026)', newest first."""
-    pairs = sorted({(f['date'], f['publisher']) for f in facts if f['publisher'] != 'Agency calendars'}, reverse=True)
-    return ', '.join([f'{p} ({day(d)})' for d, p in pairs] + (['release calendars of the agencies named'] if any(f['publisher'] == 'Agency calendars' for f in facts) else []))
+    """'US Treasury (23 Dec 2026), The Hindu (21 Dec 2026)', newest first, each publisher once with every date used."""
+    dates = {}
+    for d, p in sorted({(f['date'], f['publisher']) for f in facts if f['publisher'] != 'Agency calendars'}, reverse=True): dates.setdefault(p, []).append(day(d))
+    return ', '.join([f'{p} ({", ".join(ds)})' for p, ds in dates.items()] + (['release calendars of the agencies named'] if any(f['publisher'] == 'Agency calendars' for f in facts) else []))
 
 
 def on_screen_source(facts):
