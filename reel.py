@@ -681,6 +681,8 @@ def credit(facts):
 
 
 def on_screen_source(facts):
+    if back := sorted({(f['date'][:4], f['publisher']) for f in facts if f.get('background')}):   # the asset table: the research it leans on, in full in sources.md
+        return 'Background: ' + '; '.join(f'{p}, {y}' for y, p in back)
     pairs = sorted({(f['date'], f['publisher']) for f in facts}, reverse=True)
     return 'Source: ' + '; '.join('agency calendars' if p == 'Agency calendars' else f'{p}, {day(d)}' for d, p in pairs)
 
