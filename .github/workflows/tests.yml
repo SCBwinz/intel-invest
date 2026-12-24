@@ -19,3 +19,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt && python -m unittest discover tests
+      - name: Say whether posting is switched on
+        env:
+          SWITCH: ${{ vars.ENABLE_PUBLISH }}
+        run: |
+          if [[ "$SWITCH" == "true" ]]; then echo "::notice::Posting is switched on. An approved Reel can be posted by hand."
+          else echo "::notice::Posting is switched off. Set the variable ENABLE_PUBLISH to true to post an approved Reel."; fi
