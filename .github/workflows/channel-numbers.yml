@@ -1,0 +1,80 @@
+name: Channel numbers
+
+# Read-only: shows the channel's public figures (followers, posts, likes and comments) and says whether the saved
+# token may read views and reach. It never posts. Views and reach are shown only while the repository is private,
+# because anyone can open a public repository's run pages. The token and the account ID are never printed.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  numbers:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read the numbers
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          IS_PRIVATE: ${{ github.event.repository.private }}
+        shell: python
+        run: |
+          import json, os, re, sys, urllib.error, urllib.parse, urllib.request
+          account, token, version = (os.environ[k].strip() for k in ('ACCOUNT_ID', 'ACCESS_TOKEN', 'API_VERSION'))
+          private = os.environ['IS_PRIVATE'] == 'true'
+          if not (account.isdigit() and token and re.fullmatch(r'v\d+\.\d+', version)):
+              print('::error::Add IG_USER_ID and IG_ACCESS_TOKEN first.'); sys.exit(1)
+
+          class Refused(Exception): pass
+
+          def get(path, **params):
+              # Only Meta's numeric error code is ever reported, never its message, the address or the token.
+              request = urllib.request.Request(f'https://graph.facebook.com/{version}/{path}?' + urllib.parse.urlencode(params),
+                                               headers={'Authorization': 'Bearer ' + token})
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as r: return json.load(r)
+              except urllib.error.HTTPError as e:
+                  try: code = str(int(json.load(e)['error']['code']))
+                  except Exception: code = 'none'
+                  raise Refused(code) from None
+              except Exception: raise Refused('no answer') from None
+
+          def clean(text, limit=140):
+              # One short plain line, so text from the profile can't start a workflow command.
+              return re.sub(r'[^\w .,@&()/+|\'-]', ' ', ' '.join(str(text or '').split()))[:limit]
+
+          def say(line): print('::notice::' + line)
+
+          try: me = get(account, fields='username,name,biography,website,followers_count,follows_count,media_count')
+          except Refused as e: print(f'::error::Meta refused the profile (code {e}).'); sys.exit(1)
+          say(f"@{clean(me.get('username'))}: {me.get('followers_count')} followers, {me.get('follows_count')} following, {me.get('media_count')} posts")
+          say(f"Name shown: {clean(me.get('name')) or 'none'} / Bio: {clean(me.get('biography'), 200) or 'empty'} / Link: {'yes' if me.get('website') else 'none'}")
+          try: posts = get(account + '/media', fields='id,permalink,timestamp,media_product_type,like_count,comments_count', limit=25).get('data', [])
+          except Refused as e: print(f'::error::Meta refused the list of posts (code {e}).'); sys.exit(1)
+          for p in posts:
+              link = p.get('permalink') if re.fullmatch(r'https://www\.instagram\.com/[\w./-]+', str(p.get('permalink'))) else 'no link'
+              say(f"{clean(p.get('timestamp'))[:16]} {clean(p.get('media_product_type'))}: {p.get('like_count')} likes, {p.get('comments_count')} comments, {link}")
+          if not posts: say('No posts yet.')
+
+          # Views and reach need Meta's insights permission.
+          names = ('views', 'reach', 'ig_reels_avg_watch_time', 'reels_skip_rate', 'saved', 'shares')
+          if posts:
+              for p in posts:
+                  found, codes = {}, set()
+                  for name in names:
+                      try:
+                          rows = get(f"{p['id']}/insights", metric=name).get('data', [])
+                          if rows: found[name] = (rows[0].get('values') or [rows[0].get('total_value') or {}])[0].get('value')
+                      except Refused as e: codes.add(str(e))
+                  if found: say(clean(p.get('timestamp'))[:16] + ': ' + (', '.join(f'{k} {v}' for k, v in found.items()) if private
+                                else 'the token can read views and reach; not shown because this repository is public'))
+                  if codes: say(f"{clean(p.get('timestamp'))[:16]}: views and reach refused, Meta code {', '.join(sorted(codes))}")
+          else:
+              try: get(account + '/insights', metric='reach', period='day'); say('Account reach: allowed.')
+              except Refused as e: say(f'Account reach refused, Meta code {e}')
+          # Reading other professional accounts' public figures, for comparison, uses the same permission.
+          try: get(account, fields='business_discovery.username(instagram){followers_count}'); say("Other accounts' public figures: allowed.")
+          except Refused as e: say(f"Other accounts' public figures refused, Meta code {e}")
