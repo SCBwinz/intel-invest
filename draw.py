@@ -315,11 +315,12 @@ class Card:
         self.text(48, 34, self.v['title'], 44, 780, INK, 'la'); self.text(48, 88, 'What usually happens, not a forecast', 27, 600, OUT, 'la')
         top = 138; gap = (self.h - top - 22) / n
         for i, r in enumerate(rows):
-            k = ease((t - self.seconds * (.12, .5, .68)[i]) / .45); y = top + gap * (i + .5); c = IN if r['effect'] == 'up' else OUT   # each row comes about when the voice reaches it
+            k = ease((t - self.seconds * (.12, .5, .68)[i]) / .45); y = top + gap * (i + .5); c = {'up': IN, 'down': OUT}.get(r['effect'], GREY)   # each row comes about when the voice reaches it
             self.box(40, y - gap / 2 + 7, self.w - 40, y + gap / 2 - 7, 20, mix(CREAM, c, .11 * k))
             if k <= 0: continue
             s, z, cx, w = mix(CREAM, c, k), 23, 92, -1 if r['effect'] == 'up' else 1
-            self.d.polygon([((cx - z) * S, (y - w * z * .75) * S), ((cx + z) * S, (y - w * z * .75) * S), (cx * S, (y + w * z * .85) * S)], fill=s)
+            if r['effect'] == 'either': self.box(cx - z, y - 5, cx + z, y + 5, 3, s)
+            else: self.d.polygon([((cx - z) * S, (y - w * z * .75) * S), ((cx + z) * S, (y - w * z * .75) * S), (cx * S, (y + w * z * .85) * S)], fill=s)
             self.text(142, y - 12, r['when'], 31, 780, s, 'ls')
             f = fit(r['what'], (self.w - 142 - 62) * S, 42 * S, 30 * S, 1, 700); self.d.text((142 * S, (y + 36) * S), r['what'], font=f, fill=mix(CREAM, INK, k), anchor='ls')
 

@@ -414,7 +414,7 @@ def plan(data):
     if 'rupee' in have: out.append(('trend', 'The rupee: where it was months ago, where it is now, and which way is weaker, then what the forecasters the RBI surveys expect. 24 to 36 words.', '{"type": "trend", "trend": "rupee"}'))
     if 'foreign' in have: out.append(('months', "Foreign investors' money in Indian shares month by month: the turn in it, the biggest month, and this month so far. Say that nobody publishes a consensus forecast for it only if there is room. 22 to 34 words.", '{"type": "months", "trend": "foreign"}'))
     out.append(('reasons', 'Why assets react, with bonds as the example: what happens to older bonds at first, on paper, then what higher interest usually does to buyers over time, then where money often goes in worried times. List the BACKGROUND facts it rests on. 34 to 46 words.',
-                '{"type": "reasons", "title": "Why bonds react", "rows": [{"when": "At first", "what": "under 44 characters", "effect": "down"}, {"when": "Over time", "what": "...", "effect": "up"}, {"when": "In worried times", "what": "...", "effect": "up"}]}'))
+                '{"type": "reasons", "title": "Why bonds react", "rows": [{"when": "At first", "what": "under 44 characters", "effect": "down"}, {"when": "Over time", "what": "...", "effect": "up"}, {"when": "In worried times", "what": "...", "effect": "up, down or either"}]}'))
     if any(r['confirmed'] for r in data['flow']): out.append(('flow', 'Which part of that is already visible? What Money Flow shows for the rows it confirms, over the week or the month, read from prices and trading volume. 16 to 26 words.', '{"type": "flow", "rows": [the names of the Money Flow rows in the facts]}'))
     out.append(('impact', 'The other assets, from the SUMMARY: walk through the rest of the table in the voice, each with its reason, always as what usually happens. List the BACKGROUND facts it rests on. 26 to 36 words.', '{"type": "impact"}: the table itself is filled in by code'))
     out.append(('timeline', f'The next two dates that test this picture, without saying what they will show. End with exactly: "{rules.SPOKEN}" 16 to 28 words.', '{"type": "timeline", "points": [{"date": "13 Jan 2027", "label": "under 34 characters"}, ...]}'))
@@ -528,7 +528,7 @@ def visual_problems(v, facts=(), data=None):
     elif kind == 'reasons':
         text(v.get('title'), 38, 'the title')
         for r in group('rows', 2, 3):
-            if not isinstance(r, dict) or r.get('effect') not in ('up', 'down'): bad.append('a row is not readable'); continue
+            if not isinstance(r, dict) or r.get('effect') not in ('up', 'down', 'either'): bad.append('a row is not readable'); continue
             text(r.get('when'), 18, 'a row\'s time'); text(r.get('what'), 44, 'a reason')
         if not any(f.get('background') for f in facts): bad.append('the reasons need a background fact in the scene')
     elif kind == 'timeline':
