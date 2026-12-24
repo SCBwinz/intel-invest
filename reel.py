@@ -550,12 +550,20 @@ def finish(d, facts, data):
     return out
 
 
+CALENDARS = ((r'FOMC|\bFed\b|Federal Reserve', 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'), (r'GDP|PCE|Economic Analysis', 'https://www.bea.gov/news/schedule'))
+
+
+def link(f):
+    """The page to check a fact on. A release date is on its own agency's calendar."""
+    return next((url for words, url in CALENDARS if re.search(words, f['quote'])), f['url']) if f['publisher'] == 'Agency calendars' else f['url']
+
+
 def sources_page(d):
     lines = [f'# Sources: {d["story"]}', '', f'Made on {day(d["made_on"])}. Each quote was found on the page or in the official table, word for word, when the Reel was made.', '']
     if d.get('second_check') is False: lines += ['**The final wording was checked by code only.** The second model had no free requests left that day, so compare it with the quotes below.', '']
     for f in d['facts']:
         scenes = ', '.join(str(n) for n, s in enumerate(d['scenes'], 1) if f['id'] in s['facts'])
-        lines += [f'**{f["claim"]}** (scene {scenes})', '', f'> {f["quote"]}', '', f'{f["publisher"]}, {day(f["date"])}: {f["url"]}' + (' (this row was used only beside a second source)' if f.get('needs_second') else ''), '']
+        lines += [f'**{f["claim"]}** (scene {scenes})', '', f'> {f["quote"]}', '', f'{f["publisher"]}, {day(f["date"])}: {link(f)}' + (' (this row was used only beside a second source)' if f.get('needs_second') else ''), '']
     return '\n'.join(lines)
 
 
