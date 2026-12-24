@@ -247,6 +247,22 @@ class Trends(unittest.TestCase):
         self.assertTrue(set(trends.KEPT['rupee_forecast']) >= {'whose', 'publisher', 'url', 'published', 'read_on', 'good_until', 'points'})
 
 
+class Reasons(unittest.TestCase):
+    CARD = {'type': 'reasons', 'title': 'When new bonds pay more', 'rows': [{'when': 'At first', 'what': 'Older bonds lose value, on paper', 'effect': 'down'}, {'when': 'Over time', 'what': 'Higher interest draws buyers back', 'effect': 'up'}]}
+
+    def test_reasons_need_background_and_readable_rows(self):
+        self.assertEqual(reel.visual_problems(self.CARD, [{'background': True}]), [])
+        self.assertIn('background', ' '.join(reel.visual_problems(self.CARD, [{}])))
+        self.assertIn('not readable', ' '.join(reel.visual_problems({**self.CARD, 'rows': [{'when': 'Soon', 'what': 'x', 'effect': 'sure'}] * 2}, [{'background': True}])))
+
+    def test_its_words_are_checked_like_any_other(self):
+        self.assertIn('Over time: Higher interest draws buyers back', reel.visual_strings(self.CARD))
+
+    def test_background_sources_are_named_once_each(self):
+        f = [{'publisher': 'St. Louis Fed', 'date': d, 'background': True} for d in ('2023-02-09', '2026-10-07')]
+        self.assertEqual(reel.on_screen_source(f), 'Background: St. Louis Fed, 2023 and 2026')
+
+
 class Question(unittest.TestCase):
     """A question Reel: three or four scenes, a question first, and sums done by code."""
     def setUp(self):

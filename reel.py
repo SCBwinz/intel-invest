@@ -342,7 +342,7 @@ Reject the script if any of these is true of any heading, body line, narration, 
 - a visual's label doesn't match its figure, or a visual shows something other than what its scene talks about;
 - a heading is only a label for the section, a body line just repeats the narration, or the last scene only repeats an earlier scene;
 - a viewer in India with no background in finance would not understand a line, or a sentence is clumsy.
-These are by design and no reason to reject: the source and date are printed under each scene automatically, so the voice need not name them; "above 5%" for 5.03% is fine; leaving out some facts is fine if what is said isn't misleading; plain words for technical terms are fine; a general textbook link, said as how things usually work and not as a forecast, needs no quote; the fixed closing sentence needs no quote; an opening question needs no quote; a fact marked "sum" is a worked example that code calculated, for the loan it describes; the points and forecasts in line, trend and months charts are real published data added by code; an asset table says on screen that it shows what usually happens, and a row may rest on a fact marked "background", on a plain textbook link or on the trends pulling two ways.
+These are by design and no reason to reject: the source and date are printed under each scene automatically, so the voice need not name them; "above 5%" for 5.03% is fine; leaving out some facts is fine if what is said isn't misleading; plain words for technical terms are fine; a general textbook link, said as how things usually work and not as a forecast, needs no quote; the fixed closing sentence needs no quote; an opening question needs no quote; a fact marked "sum" is a worked example that code calculated, for the loan it describes; the points and forecasts in line, trend and months charts are real published data added by code; an asset table and a card of reasons say on screen that they show what usually happens, and a row may rest on a fact marked "background", on a plain textbook link or on the trends pulling two ways.
 First go line by line: every heading, body line, narration sentence, visual (its labels, dates and figures), caption sentence and the caption hook. For each, find the words in a quote that carry it. "same_stage" is false if the line moves the thing to another stage than the quote, such as "raised" for "is expected to raise".
 Return only JSON {{"lines": [{{"line": "its first words", "fact": id or null, "supported": true, "same_stage": true}}], "pass": true, "issues": []}} or the same with "pass": false and up to six short issues, each saying what to change. A textbook link or the closing sentence may have "fact": null and still be supported.
 """
@@ -413,8 +413,10 @@ def plan(data):
     if 'fed' in have: out.append(('trend', "The Federal Reserve's rate: which way it has turned, over which changes, then its officials' own forecast. Say what that means in plain words, since most loans in dollars follow it. 24 to 36 words.", '{"type": "trend", "trend": "fed"}'))
     if 'rupee' in have: out.append(('trend', 'The rupee: where it was months ago, where it is now, and which way is weaker, then what the forecasters the RBI surveys expect. 24 to 36 words.', '{"type": "trend", "trend": "rupee"}'))
     if 'foreign' in have: out.append(('months', "Foreign investors' money in Indian shares month by month: the turn in it, the biggest month, and this month so far. Say that nobody publishes a consensus forecast for it only if there is room. 22 to 34 words.", '{"type": "months", "trend": "foreign"}'))
-    out.append(('impact', 'What it could mean for different assets, from the SUMMARY: walk through the table in the voice, asset by asset, with the reason, always as what usually happens. List the BACKGROUND facts it rests on. 34 to 46 words.', '{"type": "impact"}: the table itself is filled in by code'))
-    if any(r['confirmed'] for r in data['flow']): out.append(('flow', 'Is money already moving that way? What Money Flow shows for the rows it confirms, over the week or the month, read from prices and trading volume. 16 to 26 words.', '{"type": "flow", "rows": [the names of the Money Flow rows in the facts]}'))
+    out.append(('reasons', 'Why assets react, with bonds as the example: what happens to older bonds at first, on paper, then what higher interest usually does to buyers over time, then where money often goes in worried times. List the BACKGROUND facts it rests on. 34 to 46 words.',
+                '{"type": "reasons", "title": "Why bonds react", "rows": [{"when": "At first", "what": "under 44 characters", "effect": "down"}, {"when": "Over time", "what": "...", "effect": "up"}, {"when": "In worried times", "what": "...", "effect": "up"}]}'))
+    if any(r['confirmed'] for r in data['flow']): out.append(('flow', 'Which part of that is already visible? What Money Flow shows for the rows it confirms, over the week or the month, read from prices and trading volume. 16 to 26 words.', '{"type": "flow", "rows": [the names of the Money Flow rows in the facts]}'))
+    out.append(('impact', 'The other assets, from the SUMMARY: walk through the rest of the table in the voice, each with its reason, always as what usually happens. List the BACKGROUND facts it rests on. 26 to 36 words.', '{"type": "impact"}: the table itself is filled in by code'))
     out.append(('timeline', f'The next two dates that test this picture, without saying what they will show. End with exactly: "{rules.SPOKEN}" 16 to 28 words.', '{"type": "timeline", "points": [{"date": "13 Jan 2027", "label": "under 34 characters"}, ...]}'))
     return out
 
@@ -464,7 +466,7 @@ Rules:
 - Things that happened at the same time are not proven causes: say "at the same time" or "usually".
 - Write numbers as digits, dates as "27 January 2027", and money in rupees as "1.56 lakh crore rupees" when spoken and "₹1.56 lakh crore" on screen. Never read out more than two figures in one sentence, since the chart shows the rest.
 - Speak like a clear, friendly news reader talking to one person: short sentences, everyday words, no emojis, no greeting, no channel name. Say what a term means the first time. Use plain names, on screen and in the caption too: {NAMES}.
-- 160 to 200 spoken words in total. The caption is the SUMMARY in two to four plain sentences.
+- 175 to 215 spoken words in total. The caption is the SUMMARY in two to four plain sentences.
 
 Return JSON: {SHAPE.replace('five scenes', f'{len(scenes)} scenes')}
 """
@@ -485,7 +487,7 @@ def visual_strings(v):
     if v.get('type') == 'line' and v.get('mark') is not None: out.append(f'above {v["mark"]} below {v["mark"]}')
     for b in v.get('bars') or []: out += [str(b.get('label', '')), str(b.get('value', ''))]
     for p in v.get('points') or []: out += [str(p.get('date', '')), str(p.get('label', ''))]
-    rows = [f'{r.get("asset", "")}: {r.get("why", "")}' if isinstance(r, dict) else r for r in v.get('rows') or []]
+    rows = [f'{r.get("asset") or r.get("when") or ""}: {r.get("why") or r.get("what") or ""}' if isinstance(r, dict) else r for r in v.get('rows') or []]
     return [str(x) for x in out + [v.get('title', '')] + list(v.get('items') or []) + list(v.get('steps') or []) + rows if x not in ('', None)]
 
 
@@ -523,6 +525,12 @@ def visual_problems(v, facts=(), data=None):
             if not isinstance(r, dict) or r.get('asset') not in ASSETS or r.get('effect') not in ('helped', 'pressured', 'either'): bad.append('a table row is not readable'); continue
             text(r.get('why'), 42, 'a reason')
         if not any(f.get('background') for f in facts): bad.append('the table needs a background fact in the scene')
+    elif kind == 'reasons':
+        text(v.get('title'), 38, 'the title')
+        for r in group('rows', 2, 3):
+            if not isinstance(r, dict) or r.get('effect') not in ('up', 'down'): bad.append('a row is not readable'); continue
+            text(r.get('when'), 18, 'a row\'s time'); text(r.get('what'), 44, 'a reason')
+        if not any(f.get('background') for f in facts): bad.append('the reasons need a background fact in the scene')
     elif kind == 'timeline':
         for p in group('points', 2, 4):
             if not isinstance(p, dict): bad.append('a timeline point is not readable'); continue
@@ -563,7 +571,7 @@ def problems(d, facts, data=None):
     if re.search(r'https?://|www\.|#', d['caption'] + d['caption_hook']): out.append('the caption holds a link or hashtag')
     scenes, wanted = d.get('scenes'), [k for k, _, _ in plan(data)] if whole(data) else None
     asks = (data or {}).get('edition') == 'question'
-    counts, low, high = ((3, 4), 48, 78) if asks else ((len(wanted),), 145, 212) if wanted else ((5,), 90, 134)
+    counts, low, high = ((3, 4), 48, 78) if asks else ((len(wanted),), 145, 226) if wanted else ((5,), 90, 134)
     if not isinstance(scenes, list) or len(scenes) not in counts or not all(isinstance(s, dict) for s in scenes): return [f'there must be {" or ".join(map(str, counts))} scenes']
 
     def held(ids):
@@ -587,7 +595,7 @@ def problems(d, facts, data=None):
         out += [f'scene {n}: {b}' for b in bad]
         if not bad: kinds.add(s['visual']['type'])
         if wanted and not bad and s['visual']['type'] != wanted[n - 1]: out.append(f'scene {n} must show its {wanted[n - 1]} visual')
-        if wanted and wanted[n - 1] == 'impact' and not USUAL.search(s['narration']): out.append(f'scene {n}: say that this is what usually happens')
+        if wanted and wanted[n - 1] in ('impact', 'reasons') and not USUAL.search(s['narration']): out.append(f'scene {n}: say that this is what usually happens')
         ahead = {f'{p["value"]:g}' for f in mine if f.get('forecast') for p in data['trends'][f['trend']].get('forecast', [])} if (data or {}).get('trends') else set()
         for x in (x for key in ('heading', 'body', 'narration') for x in rules.sentences(s[key])):
             if figures(x) & (ahead - held([f['id'] for f in mine if not f.get('forecast')])) and not rules.FORECASTER.search(x): out.append(f'scene {n}: say whose forecast it is in the same sentence: "{x[:60]}"')
@@ -718,8 +726,10 @@ def credit(facts):
 
 
 def on_screen_source(facts):
-    if back := sorted({(f['date'][:4], f['publisher']) for f in facts if f.get('background')}):   # the asset table: the research it leans on, in full in sources.md
-        return 'Background: ' + '; '.join(f'{p}, {y}' for y, p in back)
+    if any(f.get('background') for f in facts):   # the reasons and the asset table: the research they lean on, in full in sources.md
+        years = {}
+        for y, p in sorted({(f['date'][:4], f['publisher']) for f in facts if f.get('background')}): years.setdefault(p, []).append(y)
+        return 'Background: ' + '; '.join(f'{p}, {" and ".join(ys)}' for p, ys in years.items())
     pairs = sorted({(f['date'], dated(f), f['publisher']) for f in facts}, reverse=True)
     own = {'Agency calendars': 'agency calendars', 'Worked example': 'our own sum, equal monthly payments'}
     return 'Source: ' + '; '.join(own.get(p) or f'{p}, {d}' for _, d, p in pairs)
@@ -1009,6 +1019,11 @@ def read_aloud(text, path, least=20):
         run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af', f'atempo={max(.86, 160 * seconds / (words * 60)):.3f}', '-c:a', 'pcm_s16le', slow])
         print(f'Reading slowed from {words * 60 / seconds:.0f} words a minute.')
         slow.replace(path); seconds = duration(path)
+    if 87 < seconds < 94:   # Instagram shows a Reel among Reels up to 90 seconds, with the quiet at both ends
+        quick = path.with_name('voice-quick.wav')
+        run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af', f'atempo={seconds / 86.5:.3f}', '-c:a', 'pcm_s16le', quick])
+        print(f'Reading of {seconds:.1f} s quickened by {seconds / 86.5 - 1:.0%}.')
+        quick.replace(path); seconds = duration(path)
     if not least <= seconds <= 88 or not 95 <= words * 60 / seconds <= 210:
         raise RuntimeError(f'Unexpected speech length or pace ({seconds:.0f} s for {words} words).')
     return seconds

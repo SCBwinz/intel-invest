@@ -309,6 +309,20 @@ class Card:
             f = fit(p['shown'], (step - 6) * S, 36 * S, 22 * S, 1, 800, 82)
             self.d.text((x * S, (y - 12 if p['value'] >= 0 else y + 12) * S), p['shown'], font=f, fill=mix(CREAM, c, k), anchor='ms' if p['value'] >= 0 else 'ma')
 
+    def draw_reasons(self, t):
+        """Why an asset reacts: at first, over time and in worried times. The words under the title are fixed here, as in the asset table."""
+        rows = self.v['rows']; n = len(rows)
+        self.text(48, 34, self.v['title'], 44, 780, INK, 'la'); self.text(48, 88, 'What usually happens, not a forecast', 27, 600, OUT, 'la')
+        top = 138; gap = (self.h - top - 22) / n
+        for i, r in enumerate(rows):
+            k = ease((t - self.seconds * (.12, .5, .68)[i]) / .45); y = top + gap * (i + .5); c = IN if r['effect'] == 'up' else OUT   # each row comes about when the voice reaches it
+            self.box(40, y - gap / 2 + 7, self.w - 40, y + gap / 2 - 7, 20, mix(CREAM, c, .11 * k))
+            if k <= 0: continue
+            s, z, cx, w = mix(CREAM, c, k), 23, 92, -1 if r['effect'] == 'up' else 1
+            self.d.polygon([((cx - z) * S, (y - w * z * .75) * S), ((cx + z) * S, (y - w * z * .75) * S), (cx * S, (y + w * z * .85) * S)], fill=s)
+            self.text(142, y - 12, r['when'], 31, 780, s, 'ls')
+            f = fit(r['what'], (self.w - 142 - 62) * S, 42 * S, 30 * S, 1, 700); self.d.text((142 * S, (y + 36) * S), r['what'], font=f, fill=mix(CREAM, INK, k), anchor='ls')
+
     def draw_impact(self, t):
         """What a trend usually does to each kind of asset. The words under the title are fixed here, so no script can drop them."""
         rows = self.v['rows']; n = len(rows)
