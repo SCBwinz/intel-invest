@@ -886,6 +886,7 @@ def given_trends(brought):
     facts, data = trend_facts(); ids = {f['ref']: f['id'] for f in facts}
     print('  Facts: ' + ', '.join(ids))
     number = lambda refs: [ids[r] for r in refs if r in ids]
+    if missing := {r for x in brought['scenes'] for r in x['facts']} - set(ids): raise NoNews('the script names facts that are not here today: ' + one_line(', '.join(sorted(missing)), 120))
     if brought.get('outlook'):
         data['outlook'] = {**brought['outlook'], 'assets': [{**r, 'facts': number(r['facts'])} for r in brought['outlook']['assets']]}
         if found := outlook_problems(data['outlook'], facts, data['trends']): raise NoNews('the summary brought here did not pass: ' + one_line('; '.join(found), 200))
