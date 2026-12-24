@@ -101,7 +101,7 @@ jobs:
         shell: bash
         run: |
           out="$RUNNER_TEMP/preview"; mkdir -p "$out"
-          for f in reel.mp4 cover.jpg caption.txt script.json sources.md log.txt; do [[ -f "output/$f" ]] && cp "output/$f" "$out/"; done
+          for f in reel.mp4 cover.jpg caption.txt script.json sources.md log.txt voice-not-used-1.mp3 voice-not-used-2.mp3; do [[ -f "output/$f" ]] && cp "output/$f" "$out/"; done
           if [[ "$OPEN_REPO" == "true" ]]; then
             tar -C "$out" -czf "$RUNNER_TEMP/draft.tgz" . && rm -r "$out" && mkdir "$out"
             openssl cms -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/draft.tgz" -out "$out/draft.sealed" "$RUNNER_TEMP/seal.pem" && rm "$RUNNER_TEMP/draft.tgz"

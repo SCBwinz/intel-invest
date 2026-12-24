@@ -89,6 +89,11 @@ def last_word_heard(script, heard):
     return near(want, letters(heard)) >= .6
 
 
+def ends_exactly(script, heard):
+    """Was the very last word heard whole? "Advi" for "advice" is not enough."""
+    return letters(heard).endswith(letters(script.split()[-1]))
+
+
 def stops_dead(x):
     """A finished reading dies away; one that was cut off is still loud in its last moment."""
     db = levels(x)
@@ -104,7 +109,8 @@ def last_sound(audio):
 def check(audio, script, words=None):
     """(problem or '', how it was checked). audio is a voice or a finished video; words are the aligned word times, if any."""
     x = load(audio); hear = recogniser()
-    if stops_dead(x): return 'the sound is cut off while the voice is still speaking', 'by its loudness at the end'
+    abrupt = stops_dead(x)   # a voice file may stop right on its last sound, as "advice" does, so listening decides
+    if hear is None and abrupt: return 'the sound is cut off while the voice is still speaking', 'by its loudness at the end'
     if hear is None:
         return ('', 'by lining the script up with the sound') if words else ('it could not be checked', 'not checked')
     heard = ' '.join(hear(p) for p in pieces(x))
@@ -112,6 +118,8 @@ def check(audio, script, words=None):
         if ends_alike(script, heard) and last_word_heard(script, heard): break
         again = hear(x[-seconds * RATE:])
         if ends_alike(script, again): heard += ' ... ' + again
+    if abrupt and not ends_exactly(script, heard) and not ends_exactly(script, hear(x[-4 * RATE:])):
+        return f'the sound stops abruptly and its last word was heard as "{heard[-20:]}"', 'by listening'
     if not ends_alike(script, heard): return f'it ends "{heard[-60:]}"', 'by listening'
     want, got = letters(script), letters(heard.split(' ... ')[0])
     whole = difflib.SequenceMatcher(None, want, got, autojunk=False).ratio() if got else 0

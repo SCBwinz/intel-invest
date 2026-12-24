@@ -157,6 +157,27 @@ class Edits(unittest.TestCase):
         self.assertFalse(d['second_check']); self.assertIn('checked by code only', reel.sources_page(d))
 
 
+class Listening(unittest.TestCase):
+    """The voice must reach the script's last word. The recogniser itself is replaced here."""
+    SCRIPT = 'The rupee closed lower for a sixth day. Foreign investors sold Indian shares on Tuesday. ' + rules.SPOKEN
+
+    def said(self, heard, abrupt=False, there=True):
+        import listen, numpy as np
+        x = np.random.default_rng(1).normal(0, .1, 16000 * 12).astype(np.float32)
+        if not abrupt: x[-3200:] *= .001
+        keep = listen.load, listen.recogniser
+        listen.load, listen.recogniser = (lambda a: x), (lambda: (lambda piece: heard) if there else None)
+        try: return listen.check('voice.wav', self.SCRIPT, [1])[0]
+        finally: listen.load, listen.recogniser = keep
+
+    def test_a_whole_reading_passes_even_if_the_file_ends_on_its_last_sound(self):
+        self.assertEqual(self.said(self.SCRIPT), ''); self.assertEqual(self.said(self.SCRIPT, abrupt=True), '')
+
+    def test_a_cut_or_shortened_reading_is_refused(self):
+        self.assertTrue(self.said(self.SCRIPT.replace('advice.', 'advi'), abrupt=True)); self.assertTrue(self.said(self.SCRIPT.replace('not investment advice.', '')))
+        self.assertTrue(self.said(self.SCRIPT.replace('Foreign investors sold Indian shares on Tuesday. ', ''))); self.assertTrue(self.said('', abrupt=True, there=False))
+
+
 class Drawing(unittest.TestCase):
     def test_long_figures_and_headings_fit_their_space(self):
         import draw

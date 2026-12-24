@@ -690,6 +690,7 @@ def tts(text, path):
         problem, how = listen.check(path, text, words)
         if not problem: break
         print(f'::warning::Reading {attempt} not used: {one_line(problem, 160)}')
+        run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-b:a', '64k', OUT / f'voice-not-used-{attempt}.mp3'])   # kept with the draft, to hear why
     else:
         raise RuntimeError(f'The voice did not match the script in two readings: {one_line(problem, 160)}.')
     print(f'Voice checked to its last word {one_line(how, 200)}')
