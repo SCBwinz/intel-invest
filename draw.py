@@ -247,7 +247,7 @@ class Card:
         real, ahead = v['points'], v.get('forecast') or []
         cols = real + ahead; n = len(cols); left, right, top, bottom = 34, self.w - 34, 214 if ahead else 180, self.h - 92
         step = (right - left) / n
-        lo, hi = min(p['value'] for p in cols), max(p['value'] for p in cols); pad = (hi - lo or 1) * .24; lo, hi = lo - pad, hi + pad
+        lo, hi = min(p['value'] for p in cols), max(p['value'] for p in cols); pad = (hi - lo or 1) * .24; lo, hi = lo - pad, hi + pad * (1.75 if ahead else 1)
         at = [(left + step * (i + .5), bottom - (bottom - top) * (p['value'] - lo) / (hi - lo)) for i, p in enumerate(cols)]
         self.text(48, 40, v['title'], 40, 750, INK, 'la'); self.text(48, 90, v['note'], 27, 550, GREY, 'la')
         grow = ease((t - .15) / min(2.2, self.seconds * .4)); late = ease((t - min(2.6, self.seconds * .45)) / .7)
