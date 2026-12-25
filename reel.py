@@ -79,7 +79,9 @@ def safe_request(method, url, **kwargs):
         code = ''
         try:
             error = r.json().get('error', {})
-            if isinstance(error, dict): code = str(error.get('code', error.get('status', '')))
+            if isinstance(error, dict):
+                code = str(error.get('code', error.get('status', '')))
+                if str(error.get('error_subcode', '')).isdigit(): code += f' ({error["error_subcode"]})'
             elif isinstance(error, str) and re.fullmatch(r'[a-z_]{1,40}', error): code = error
         except Exception:
             pass
@@ -1119,6 +1121,9 @@ def publish_instagram(state, d, video):
         raise RuntimeError('This video is already on Instagram.')
     if any(p.get('date') == TODAY for p in state['published']):
         raise RuntimeError('A Reel was already posted today.')
+    try: graph('GET', ig, t, {'fields': 'username'})   # before anything is uploaded: is Meta answering this app at all?
+    except RuntimeError as e:
+        raise RuntimeError(f'Meta refused even to show the account ({one_line(e, 90)}), so nothing was uploaded or posted. If other channels are refused too, Meta is blocking the app: look for its notice in the app dashboard.') from None
     pid = 'intel-invest/' + TODAY + '-' + str(int(time.time()))
     with video.open('rb') as f:
         upload = cloud('upload', {'public_id': pid, 'overwrite': 'false'}, files={'file': (video.name, f, 'video/mp4')})
@@ -1139,9 +1144,10 @@ def publish_instagram(state, d, video):
     try:
         cid = container(True)
     except RuntimeError as e:
-        if not cover_url: raise
+        if not cover_url: cleanup(pid, cover_id); raise
         print('Instagram did not take the cover; trying without:', one_line(e, 120))
-        cid = container(False)
+        try: cid = container(False)
+        except RuntimeError: cleanup(pid, cover_id); raise
     for _ in range(36):
         status = graph('GET', cid, t, {'fields': 'status_code'}).get('status_code')
         if status == 'FINISHED': break
