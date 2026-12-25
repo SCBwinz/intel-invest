@@ -1,0 +1,2108 @@
+{
+  "story": "Three money trends: US rates, the rupee, foreign money",
+  "caption_hook": "Where is money moving now? 3 charts, seen from India",
+  "scenes": [
+    {
+      "heading": "America's 10-year rate is back above 5%",
+      "body": "5.03% on 23 December, up from 4.92% on 23 November",
+      "narration": "The US government now pays over 5% to borrow for ten years. That reaches India too.",
+      "facts": [
+        1,
+        2
+      ],
+      "visual": {
+        "type": "line",
+        "series": "us10y",
+        "days": 22,
+        "mark": 5
+      },
+      "source": "Source: US Treasury, 23 Dec 2026"
+    },
+    {
+      "heading": "US rates have turned up again",
+      "body": "Raised twice since September, after cuts in 2025",
+      "narration": "The US central bank cut its main rate in 2025, but has raised it twice since September. Its own officials forecast 4.6% by the end of 2027.",
+      "facts": [
+        7,
+        8,
+        9
+      ],
+      "visual": {
+        "type": "trend",
+        "trend": "fed"
+      },
+      "source": "Source: US Federal Reserve, 10 Dec 2026; US Federal Reserve, 9 Dec 2026"
+    },
+    {
+      "heading": "The rupee's recent gain has stalled",
+      "body": "Last close: a provisional 92.83 on 23 December",
+      "narration": "A dollar cost under 96 rupees in September, just above 92 by the end of November, and a little more now. Forecasters surveyed by the RBI expect 94 by the end of March.",
+      "facts": [
+        10,
+        11,
+        12
+      ],
+      "visual": {
+        "type": "trend",
+        "trend": "rupee"
+      },
+      "source": "Source: ETV Bharat, 23 Dec 2026; US Federal Reserve, 18 Dec 2026; Reserve Bank of India, 4 Dec 2026"
+    },
+    {
+      "heading": "Foreign money came back with a rush",
+      "body": "November was a record month",
+      "narration": "Foreign investors sold Indian shares in September and October, then bought a record 1.56 lakh crore rupees' worth in November.",
+      "facts": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "visual": {
+        "type": "months",
+        "trend": "foreign"
+      },
+      "source": "Source: Goa Chronicle, 21 Dec 2026; Business Standard, 2 Dec 2026; Millennium Post, 1 Nov 2026"
+    },
+    {
+      "heading": "How rising rates reach bonds",
+      "body": "The paper loss has a name: mark to market",
+      "narration": "Why do assets react? Take bonds. When new ones pay more, older ones lose value at once, on paper, even if nobody sells. Over time, higher interest usually draws buyers back. In worried times bonds are often a shelter too, though a weaker one when inflation is high.",
+      "facts": [
+        18,
+        24,
+        25,
+        26,
+        27
+      ],
+      "visual": {
+        "type": "reasons",
+        "title": "When new bonds pay more",
+        "rows": [
+          {
+            "when": "At first",
+            "what": "Older bonds lose value, on paper",
+            "effect": "down"
+          },
+          {
+            "when": "Over time",
+            "what": "Higher interest draws buyers back",
+            "effect": "up"
+          },
+          {
+            "when": "In worried times",
+            "what": "A shelter, but weaker if inflation is high",
+            "effect": "either"
+          }
+        ]
+      },
+      "source": "Background: US Securities and Exchange Commission, 2013; European Central Bank, 2023; US Federal Reserve, 2026"
+    },
+    {
+      "heading": "Money Flow shows the first part",
+      "body": "Out of long US bonds, into the dollar",
+      "narration": "Money Flow, read from prices and trading volume, shows the first part over the month: out of long-term US government bonds, and into the dollar.",
+      "facts": [
+        3,
+        4
+      ],
+      "visual": {
+        "type": "flow",
+        "rows": [
+          "Long-term US government bonds",
+          "US dollar"
+        ]
+      },
+      "source": "Source: Money Flow, 23 Dec 2026"
+    },
+    {
+      "heading": "Other assets feel it differently",
+      "body": "Gold, the rupee and shares: either way",
+      "narration": "Gold pays no interest, so it often struggles, though not always. The rupee and Indian shares usually feel it when money leaves for America, and can hold up when foreign money keeps coming.",
+      "facts": [
+        18,
+        22,
+        23,
+        19,
+        20,
+        1,
+        8,
+        16,
+        17
+      ],
+      "visual": {
+        "type": "impact",
+        "title": "When US rates rise",
+        "rows": [
+          {
+            "asset": "Bonds already issued",
+            "effect": "pressured",
+            "why": "New bonds pay more, so old ones fall"
+          },
+          {
+            "asset": "Gold",
+            "effect": "either",
+            "why": "Pays no interest, but doesn't always fall"
+          },
+          {
+            "asset": "Rupee",
+            "effect": "either",
+            "why": "US rates pull money out, inflows help"
+          },
+          {
+            "asset": "Indian shares",
+            "effect": "either",
+            "why": "It depends on foreign money"
+          }
+        ]
+      },
+      "source": "Background: US Securities and Exchange Commission, 2013; World Gold Council, 2021; Bank for International Settlements, 2023"
+    },
+    {
+      "heading": "Two dates in January to remember",
+      "body": "US prices first, then the next rate decision",
+      "narration": "Next come US inflation on 13 January, and the Federal Reserve on 27 January. This is news, not investment advice.",
+      "facts": [
+        5,
+        6
+      ],
+      "visual": {
+        "type": "timeline",
+        "points": [
+          {
+            "date": "13 Jan 2027",
+            "label": "US inflation figures"
+          },
+          {
+            "date": "27 Jan 2027",
+            "label": "Federal Reserve decision"
+          }
+        ]
+      },
+      "source": "Source: agency calendars"
+    }
+  ],
+  "kind": "macro",
+  "topic": "Three money trends: US rates, the rupee, foreign money",
+  "term": "Three money trends: US rates, the rupee, foreign money",
+  "brand": "Intel Invest",
+  "under": "Global money, seen from India",
+  "made_on": "2026-12-24",
+  "facts": [
+    {
+      "ref": "us10y_month",
+      "claim": "The US 10-year government bond yield was 5.03% on 23 December 2026, up from 4.92% on 23 November 2026",
+      "quote": "The US 10-year government bond yield was 5.03% on 23 December 2026, up from 4.92% on 23 November 2026",
+      "publisher": "US Treasury",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "date": "2026-12-23",
+      "official": true,
+      "fresh": true,
+      "series": "us10y",
+      "id": 1
+    },
+    {
+      "ref": "us10y_low",
+      "claim": "The US 10-year government bond yield was 5.03% on 23 December 2026, up from 4.84% on 15 December 2026",
+      "quote": "The US 10-year government bond yield was 5.03% on 23 December 2026, up from 4.84% on 15 December 2026",
+      "publisher": "US Treasury",
+      "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
+      "date": "2026-12-23",
+      "official": true,
+      "fresh": true,
+      "series": "us10y",
+      "id": 2
+    },
+    {
+      "ref": "flow_us_treasury",
+      "claim": "Money Flow, which reads prices and trading volume, shows this: Long-term US government bonds: money left over the last week and it left over the last month, to 23 December 2026",
+      "quote": "Long-term US government bonds: money left over the last week and it left over the last month, to 23 December 2026",
+      "publisher": "Money Flow",
+      "url": "https://github.com/sumitburad/money-flow-tracker",
+      "date": "2026-12-23",
+      "official": false,
+      "fresh": true,
+      "flow": [
+        "Long-term US government bonds"
+      ],
+      "id": 3
+    },
+    {
+      "ref": "flow_dollar_etf",
+      "claim": "Money Flow, which reads prices and trading volume, shows this: US dollar: money showed no clear direction over the last week and it came in over the last month, to 23 December 2026",
+      "quote": "US dollar: money showed no clear direction over the last week and it came in over the last month, to 23 December 2026",
+      "publisher": "Money Flow",
+      "url": "https://github.com/sumitburad/money-flow-tracker",
+      "date": "2026-12-23",
+      "official": false,
+      "fresh": true,
+      "flow": [
+        "US dollar"
+      ],
+      "id": 4
+    },
+    {
+      "ref": "next_inflation",
+      "claim": "US consumer price inflation (CPI) is due on 13 January 2027",
+      "quote": "US consumer price inflation (CPI) is due on 13 January 2027, on the US Bureau of Labor Statistics calendar",
+      "publisher": "Agency calendars",
+      "url": "https://www.bls.gov/schedule/",
+      "date": "2026-12-24",
+      "official": true,
+      "fresh": true,
+      "id": 5
+    },
+    {
+      "ref": "next_fed",
+      "claim": "Fed interest-rate decision (FOMC) is due on 27 January 2027",
+      "quote": "Fed interest-rate decision (FOMC) is due on 27 January 2027, on the US Federal Reserve calendar",
+      "publisher": "Agency calendars",
+      "url": "https://www.bls.gov/schedule/",
+      "date": "2026-12-24",
+      "official": true,
+      "fresh": true,
+      "id": 6
+    },
+    {
+      "ref": "fed",
+      "claim": "The Federal Reserve's main interest rate has been 4% to 4.25% since 10 December 2026",
+      "quote": "18 September 2025: 4.00-4.25; 30 October 2025: 3.75-4.00; 11 December 2025: 3.50-3.75; 17 September 2026: 3.75-4.00; 10 December 2026: 4.00-4.25",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "date": "2026-12-10",
+      "official": true,
+      "fresh": false,
+      "trend": "fed",
+      "id": 7
+    },
+    {
+      "ref": "fed_run",
+      "claim": "The Federal Reserve has raised its main rate twice in a row, from 3.5% to 3.75% to 4% to 4.25%, on 17 September 2026 and 10 December 2026",
+      "quote": "18 September 2025: 4.00-4.25; 30 October 2025: 3.75-4.00; 11 December 2025: 3.50-3.75; 17 September 2026: 3.75-4.00; 10 December 2026: 4.00-4.25",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "date": "2026-12-10",
+      "official": true,
+      "fresh": false,
+      "trend": "fed",
+      "id": 8
+    },
+    {
+      "ref": "fed_forecast",
+      "claim": "Federal Reserve officials' own middle forecast, made on 9 December 2026, puts the rate at 4.6% at the end of 2027",
+      "quote": "Federal funds rate, median: end of 2026: 4.1%, end of 2027: 4.6%, end of 2028: 4.1%, end of 2029: 3.6%",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm",
+      "date": "2026-12-09",
+      "official": true,
+      "fresh": false,
+      "trend": "fed",
+      "forecast": true,
+      "id": 9
+    },
+    {
+      "ref": "rupee",
+      "claim": "One US dollar cost 95.16 rupees on 31 August 2026 and 92.30 rupees on 30 November 2026",
+      "quote": "31 August 2026: 95.16 rupees per US dollar; 30 September 2026: 95.83 rupees per US dollar; 30 October 2026: 94.94 rupees per US dollar; 30 November 2026: 92.30 rupees per US dollar; 18 December 2026: 92.31 rupees per US dollar",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/releases/h10/hist/dat00_in.htm",
+      "date": "2026-12-18",
+      "official": true,
+      "fresh": false,
+      "trend": "rupee",
+      "id": 10
+    },
+    {
+      "ref": "rupee_close",
+      "claim": "One US dollar cost 92.83 rupees at the close on 23 December 2026, a provisional figure",
+      "quote": "The rupee extended its weakening streak for the sixth straight session on Wednesday, ending 1 paisa lower at 92.83 (provisional) against the US dollar",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/rupee-vs-us-dollar-exchange-rate-on-december-23-2026-enn26122301027",
+      "date": "2026-12-23",
+      "official": false,
+      "fresh": true,
+      "trend": "rupee",
+      "page": true,
+      "id": 11
+    },
+    {
+      "ref": "rupee_forecast",
+      "claim": "Forecasters surveyed by the Reserve Bank of India put the dollar at 94 rupees at the end of March 2027 and 95 rupees at the end of June 2027: their middle forecast, published on 4 December 2026",
+      "quote": "31 December 2026: 93.5 rupees per US dollar; 31 March 2027: 94 rupees per US dollar; 30 June 2027: 95 rupees per US dollar; 30 September 2027: 95.6 rupees per US dollar (Survey of Professional Forecasters, 103rd round, 43 forecasters, median, end of period)",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/scripts/PublicationsView.aspx?id=24131",
+      "date": "2026-12-04",
+      "official": true,
+      "fresh": false,
+      "trend": "rupee",
+      "forecast": true,
+      "by_hand": "2026-12-24",
+      "id": 12
+    },
+    {
+      "ref": "foreign_2026-08",
+      "claim": "Foreign investors bought a net 29,631 crore rupees of Indian shares in August 2026",
+      "quote": "they had invested Rs 20,200 crore in July and Rs 29,631 crore in August",
+      "publisher": "Millennium Post",
+      "url": "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757",
+      "date": "2026-11-01",
+      "official": false,
+      "fresh": false,
+      "trend": "foreign",
+      "page": true,
+      "id": 13
+    },
+    {
+      "ref": "foreign_2026-09",
+      "claim": "Foreign investors sold a net 35,861 crore rupees of Indian shares in September 2026",
+      "quote": "FPIs withdrew Rs 35,861 crore in September",
+      "publisher": "Millennium Post",
+      "url": "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757",
+      "date": "2026-11-01",
+      "official": false,
+      "fresh": false,
+      "trend": "foreign",
+      "page": true,
+      "id": 14
+    },
+    {
+      "ref": "foreign_2026-10",
+      "claim": "Foreign investors sold a net 34,843 crore rupees of Indian shares in October 2026",
+      "quote": "withdrew Rs 34,843 crore from Indian equities in October",
+      "publisher": "Millennium Post",
+      "url": "https://www.millenniumpost.in/business/fpis-pull-out-rs-34843-cr-from-equities-in-oct-681757",
+      "date": "2026-11-01",
+      "official": false,
+      "fresh": false,
+      "trend": "foreign",
+      "page": true,
+      "id": 15
+    },
+    {
+      "ref": "foreign_2026-11",
+      "claim": "Foreign investors bought a net 1.56 lakh crore rupees of Indian shares in November 2026",
+      "quote": "record monthly net inflow of ₹1.56 trillion in November 2026",
+      "publisher": "Business Standard",
+      "url": "https://www.business-standard.com/markets/news/fpi-flows-turns-positive-for-fy27-after-1-83-trn-net-investment-in-60-days-126120200240_1.html",
+      "date": "2026-12-02",
+      "official": false,
+      "fresh": false,
+      "trend": "foreign",
+      "page": true,
+      "id": 16
+    },
+    {
+      "ref": "foreign_2026-12",
+      "claim": "Foreign investors bought a net 30,684 crore rupees of Indian shares in December 2026, as reported on 21 December 2026",
+      "quote": "Foreign portfolio investors made a net purchase of ₹30,684 crore in Indian equities so far in December 2026",
+      "publisher": "Goa Chronicle",
+      "url": "https://goachronicle.com/foreign-investors-put-%E2%82%B930684-crore-into-indian-equities-so-far-in-december/",
+      "date": "2026-12-21",
+      "official": false,
+      "fresh": true,
+      "trend": "foreign",
+      "page": true,
+      "id": 17
+    },
+    {
+      "ref": "bonds",
+      "claim": "When market interest rates go up, the prices of existing fixed-rate bonds fall",
+      "quote": "when market interest rates go up, prices of fixed-rate bonds fall",
+      "publisher": "US Securities and Exchange Commission",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-86",
+      "date": "2013-06-26",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 18
+    },
+    {
+      "ref": "emerging",
+      "claim": "In some past episodes of rising US rates, emerging markets saw sharp currency falls, drops in asset prices and large outflows of money",
+      "quote": "On those occasions, EMEs faced sharp currency depreciations, drops in asset prices and large capital outflows",
+      "publisher": "Bank for International Settlements",
+      "url": "https://www.bis.org/publ/work1081.htm",
+      "date": "2023-03-08",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 19
+    },
+    {
+      "ref": "emerging_mixed",
+      "claim": "Some episodes of rising US rates made investors pull out of emerging markets, and others did not",
+      "quote": "some episodes of US yield increases result in investor retrenchment from emerging markets and others do not",
+      "publisher": "Bank for International Settlements",
+      "url": "https://www.bis.org/publ/work1081.htm",
+      "date": "2023-03-08",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 20
+    },
+    {
+      "ref": "gold",
+      "claim": "In the short run, higher interest rates work against gold",
+      "quote": "While in the short-run, higher rates are a headwind for gold",
+      "publisher": "World Gold Council",
+      "url": "https://www.gold.org/goldhub/research/investment-update-rates-pose-risks-also-unlock-opportunities-gold",
+      "date": "2021-04-21",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 22
+    },
+    {
+      "ref": "gold_mixed",
+      "claim": "Rising interest rates do not always make gold do worse",
+      "quote": "A rising rate environment does not always result in gold's price underperformance",
+      "publisher": "World Gold Council",
+      "url": "https://www.gold.org/goldhub/research/investment-update-rates-pose-risks-also-unlock-opportunities-gold",
+      "date": "2021-04-21",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 23
+    },
+    {
+      "ref": "face_value",
+      "claim": "A bond's price can change, but one kept to its end still pays its stated interest and its face value",
+      "quote": "you will be paid the stated interest rate, as well as the face value of the bond, upon maturity",
+      "publisher": "US Securities and Exchange Commission",
+      "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-86",
+      "date": "2013-06-26",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 24
+    },
+    {
+      "ref": "buyers",
+      "claim": "Investors tend to buy more bonds when the interest they pay goes up",
+      "quote": "investors tend to increase their bond purchases when yields rise",
+      "publisher": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/press/financial-stability-publications/fsr/focus/2023/html/ecb.fsrbox202311_01~7eec35cfd1.en.html",
+      "date": "2023-11-22",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 25
+    },
+    {
+      "ref": "haven",
+      "claim": "Government bonds of large rich economies are traditionally seen as a safe haven that rises in price when investors are worried",
+      "quote": "government bonds in these major advanced economies will rally in times of increased risk aversion and serve as a safe haven for investors",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/government-bonds-safe-haven-property-and-inflationary-pressures-20261016.html",
+      "date": "2026-10-16",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 26
+    },
+    {
+      "ref": "haven_weaker",
+      "claim": "When inflation is above target, a new supply shock such as costlier oil can weaken government bonds' usual role as a safe haven",
+      "quote": "Against such a backdrop, bond markets could price in a significantly higher policy path in response to these adverse supply shocks as a tighter policy stance can ensure inflationary effects do not broaden and inflation expectations remain stable. This undermines the traditional safe-haven dynamics",
+      "publisher": "US Federal Reserve",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/government-bonds-safe-haven-property-and-inflationary-pressures-20261016.html",
+      "date": "2026-10-16",
+      "official": true,
+      "fresh": false,
+      "background": true,
+      "id": 27
+    }
+  ],
+  "data": {
+    "figures": {
+      "us10y": [
+        [
+          "2026-09-18",
+          5.01
+        ],
+        [
+          "2026-09-21",
+          4.96
+        ],
+        [
+          "2026-09-22",
+          4.96
+        ],
+        [
+          "2026-09-23",
+          5.11
+        ],
+        [
+          "2026-09-24",
+          5.18
+        ],
+        [
+          "2026-09-25",
+          5.17
+        ],
+        [
+          "2026-09-28",
+          5.24
+        ],
+        [
+          "2026-09-29",
+          5.26
+        ],
+        [
+          "2026-09-30",
+          5.29
+        ],
+        [
+          "2026-10-01",
+          5.24
+        ],
+        [
+          "2026-10-02",
+          5.28
+        ],
+        [
+          "2026-10-05",
+          5.31
+        ],
+        [
+          "2026-10-06",
+          5.27
+        ],
+        [
+          "2026-10-07",
+          5.28
+        ],
+        [
+          "2026-10-08",
+          5.22
+        ],
+        [
+          "2026-10-09",
+          5.24
+        ],
+        [
+          "2026-10-13",
+          5.21
+        ],
+        [
+          "2026-10-14",
+          5.19
+        ],
+        [
+          "2026-10-15",
+          5.1
+        ],
+        [
+          "2026-10-16",
+          5.09
+        ],
+        [
+          "2026-10-19",
+          5.15
+        ],
+        [
+          "2026-10-20",
+          5.12
+        ],
+        [
+          "2026-10-21",
+          5.13
+        ],
+        [
+          "2026-10-22",
+          4.96
+        ],
+        [
+          "2026-10-23",
+          5.0
+        ],
+        [
+          "2026-10-26",
+          5.0
+        ],
+        [
+          "2026-10-27",
+          4.99
+        ],
+        [
+          "2026-10-28",
+          5.05
+        ],
+        [
+          "2026-10-29",
+          4.98
+        ],
+        [
+          "2026-10-30",
+          4.94
+        ],
+        [
+          "2026-11-02",
+          4.91
+        ],
+        [
+          "2026-11-03",
+          4.95
+        ],
+        [
+          "2026-11-04",
+          4.9
+        ],
+        [
+          "2026-11-05",
+          4.84
+        ],
+        [
+          "2026-11-06",
+          4.86
+        ],
+        [
+          "2026-11-09",
+          4.88
+        ],
+        [
+          "2026-11-10",
+          4.98
+        ],
+        [
+          "2026-11-12",
+          5.1
+        ],
+        [
+          "2026-11-13",
+          5.15
+        ],
+        [
+          "2026-11-16",
+          5.12
+        ],
+        [
+          "2026-11-17",
+          5.1
+        ],
+        [
+          "2026-11-18",
+          5.07
+        ],
+        [
+          "2026-11-19",
+          5.04
+        ],
+        [
+          "2026-11-20",
+          4.92
+        ],
+        [
+          "2026-11-23",
+          4.92
+        ],
+        [
+          "2026-11-24",
+          4.91
+        ],
+        [
+          "2026-11-25",
+          4.85
+        ],
+        [
+          "2026-11-27",
+          4.94
+        ],
+        [
+          "2026-11-30",
+          4.93
+        ],
+        [
+          "2026-12-01",
+          5.06
+        ],
+        [
+          "2026-12-02",
+          5.07
+        ],
+        [
+          "2026-12-03",
+          5.08
+        ],
+        [
+          "2026-12-04",
+          5.01
+        ],
+        [
+          "2026-12-07",
+          5.01
+        ],
+        [
+          "2026-12-08",
+          5.01
+        ],
+        [
+          "2026-12-09",
+          4.92
+        ],
+        [
+          "2026-12-10",
+          4.93
+        ],
+        [
+          "2026-12-11",
+          4.88
+        ],
+        [
+          "2026-12-14",
+          4.86
+        ],
+        [
+          "2026-12-15",
+          4.84
+        ],
+        [
+          "2026-12-16",
+          4.9
+        ],
+        [
+          "2026-12-17",
+          4.99
+        ],
+        [
+          "2026-12-18",
+          4.98
+        ],
+        [
+          "2026-12-21",
+          5.02
+        ],
+        [
+          "2026-12-22",
+          5.02
+        ],
+        [
+          "2026-12-23",
+          5.03
+        ]
+      ],
+      "us2y": [
+        [
+          "2026-09-18",
+          4.76
+        ],
+        [
+          "2026-09-21",
+          4.76
+        ],
+        [
+          "2026-09-22",
+          4.71
+        ],
+        [
+          "2026-09-23",
+          4.85
+        ],
+        [
+          "2026-09-24",
+          4.87
+        ],
+        [
+          "2026-09-25",
+          4.81
+        ],
+        [
+          "2026-09-28",
+          4.92
+        ],
+        [
+          "2026-09-29",
+          4.89
+        ],
+        [
+          "2026-09-30",
+          4.88
+        ],
+        [
+          "2026-10-01",
+          4.78
+        ],
+        [
+          "2026-10-02",
+          4.83
+        ],
+        [
+          "2026-10-05",
+          4.84
+        ],
+        [
+          "2026-10-06",
+          4.79
+        ],
+        [
+          "2026-10-07",
+          4.77
+        ],
+        [
+          "2026-10-08",
+          4.75
+        ],
+        [
+          "2026-10-09",
+          4.8
+        ],
+        [
+          "2026-10-13",
+          4.79
+        ],
+        [
+          "2026-10-14",
+          4.82
+        ],
+        [
+          "2026-10-15",
+          4.77
+        ],
+        [
+          "2026-10-16",
+          4.74
+        ],
+        [
+          "2026-10-19",
+          4.77
+        ],
+        [
+          "2026-10-20",
+          4.79
+        ],
+        [
+          "2026-10-21",
+          4.81
+        ],
+        [
+          "2026-10-22",
+          4.65
+        ],
+        [
+          "2026-10-23",
+          4.69
+        ],
+        [
+          "2026-10-26",
+          4.68
+        ],
+        [
+          "2026-10-27",
+          4.7
+        ],
+        [
+          "2026-10-28",
+          4.67
+        ],
+        [
+          "2026-10-29",
+          4.61
+        ],
+        [
+          "2026-10-30",
+          4.56
+        ],
+        [
+          "2026-11-02",
+          4.59
+        ],
+        [
+          "2026-11-03",
+          4.61
+        ],
+        [
+          "2026-11-04",
+          4.58
+        ],
+        [
+          "2026-11-05",
+          4.46
+        ],
+        [
+          "2026-11-06",
+          4.51
+        ],
+        [
+          "2026-11-09",
+          4.56
+        ],
+        [
+          "2026-11-10",
+          4.73
+        ],
+        [
+          "2026-11-12",
+          4.86
+        ],
+        [
+          "2026-11-13",
+          4.88
+        ],
+        [
+          "2026-11-16",
+          4.83
+        ],
+        [
+          "2026-11-17",
+          4.8
+        ],
+        [
+          "2026-11-18",
+          4.8
+        ],
+        [
+          "2026-11-19",
+          4.76
+        ],
+        [
+          "2026-11-20",
+          4.63
+        ],
+        [
+          "2026-11-23",
+          4.63
+        ],
+        [
+          "2026-11-24",
+          4.63
+        ],
+        [
+          "2026-11-25",
+          4.61
+        ],
+        [
+          "2026-11-27",
+          4.69
+        ],
+        [
+          "2026-11-30",
+          4.74
+        ],
+        [
+          "2026-12-01",
+          4.84
+        ],
+        [
+          "2026-12-02",
+          4.86
+        ],
+        [
+          "2026-12-03",
+          4.86
+        ],
+        [
+          "2026-12-04",
+          4.79
+        ],
+        [
+          "2026-12-07",
+          4.79
+        ],
+        [
+          "2026-12-08",
+          4.83
+        ],
+        [
+          "2026-12-09",
+          4.78
+        ],
+        [
+          "2026-12-10",
+          4.78
+        ],
+        [
+          "2026-12-11",
+          4.74
+        ],
+        [
+          "2026-12-14",
+          4.72
+        ],
+        [
+          "2026-12-15",
+          4.67
+        ],
+        [
+          "2026-12-16",
+          4.71
+        ],
+        [
+          "2026-12-17",
+          4.81
+        ],
+        [
+          "2026-12-18",
+          4.81
+        ],
+        [
+          "2026-12-21",
+          4.86
+        ],
+        [
+          "2026-12-22",
+          4.85
+        ],
+        [
+          "2026-12-23",
+          4.86
+        ]
+      ],
+      "us30y": [
+        [
+          "2026-09-18",
+          5.34
+        ],
+        [
+          "2026-09-21",
+          5.29
+        ],
+        [
+          "2026-09-22",
+          5.29
+        ],
+        [
+          "2026-09-23",
+          5.4
+        ],
+        [
+          "2026-09-24",
+          5.47
+        ],
+        [
+          "2026-09-25",
+          5.49
+        ],
+        [
+          "2026-09-28",
+          5.56
+        ],
+        [
+          "2026-09-29",
+          5.59
+        ],
+        [
+          "2026-09-30",
+          5.64
+        ],
+        [
+          "2026-10-01",
+          5.61
+        ],
+        [
+          "2026-10-02",
+          5.63
+        ],
+        [
+          "2026-10-05",
+          5.66
+        ],
+        [
+          "2026-10-06",
+          5.64
+        ],
+        [
+          "2026-10-07",
+          5.67
+        ],
+        [
+          "2026-10-08",
+          5.6
+        ],
+        [
+          "2026-10-09",
+          5.6
+        ],
+        [
+          "2026-10-13",
+          5.56
+        ],
+        [
+          "2026-10-14",
+          5.52
+        ],
+        [
+          "2026-10-15",
+          5.43
+        ],
+        [
+          "2026-10-16",
+          5.43
+        ],
+        [
+          "2026-10-19",
+          5.48
+        ],
+        [
+          "2026-10-20",
+          5.42
+        ],
+        [
+          "2026-10-21",
+          5.42
+        ],
+        [
+          "2026-10-22",
+          5.29
+        ],
+        [
+          "2026-10-23",
+          5.33
+        ],
+        [
+          "2026-10-26",
+          5.31
+        ],
+        [
+          "2026-10-27",
+          5.3
+        ],
+        [
+          "2026-10-28",
+          5.37
+        ],
+        [
+          "2026-10-29",
+          5.32
+        ],
+        [
+          "2026-10-30",
+          5.31
+        ],
+        [
+          "2026-11-02",
+          5.28
+        ],
+        [
+          "2026-11-03",
+          5.32
+        ],
+        [
+          "2026-11-04",
+          5.28
+        ],
+        [
+          "2026-11-05",
+          5.25
+        ],
+        [
+          "2026-11-06",
+          5.26
+        ],
+        [
+          "2026-11-09",
+          5.26
+        ],
+        [
+          "2026-11-10",
+          5.35
+        ],
+        [
+          "2026-11-12",
+          5.43
+        ],
+        [
+          "2026-11-13",
+          5.47
+        ],
+        [
+          "2026-11-16",
+          5.46
+        ],
+        [
+          "2026-11-17",
+          5.46
+        ],
+        [
+          "2026-11-18",
+          5.41
+        ],
+        [
+          "2026-11-19",
+          5.4
+        ],
+        [
+          "2026-11-20",
+          5.31
+        ],
+        [
+          "2026-11-23",
+          5.29
+        ],
+        [
+          "2026-11-24",
+          5.3
+        ],
+        [
+          "2026-11-25",
+          5.24
+        ],
+        [
+          "2026-11-27",
+          5.33
+        ],
+        [
+          "2026-11-30",
+          5.31
+        ],
+        [
+          "2026-12-01",
+          5.41
+        ],
+        [
+          "2026-12-02",
+          5.42
+        ],
+        [
+          "2026-12-03",
+          5.42
+        ],
+        [
+          "2026-12-04",
+          5.37
+        ],
+        [
+          "2026-12-07",
+          5.37
+        ],
+        [
+          "2026-12-08",
+          5.38
+        ],
+        [
+          "2026-12-09",
+          5.31
+        ],
+        [
+          "2026-12-10",
+          5.3
+        ],
+        [
+          "2026-12-11",
+          5.26
+        ],
+        [
+          "2026-12-14",
+          5.24
+        ],
+        [
+          "2026-12-15",
+          5.24
+        ],
+        [
+          "2026-12-16",
+          5.3
+        ],
+        [
+          "2026-12-17",
+          5.38
+        ],
+        [
+          "2026-12-18",
+          5.37
+        ],
+        [
+          "2026-12-21",
+          5.41
+        ],
+        [
+          "2026-12-22",
+          5.41
+        ],
+        [
+          "2026-12-23",
+          5.42
+        ]
+      ],
+      "rupee": [
+        [
+          "2026-09-15",
+          95.95
+        ],
+        [
+          "2026-09-16",
+          95.96
+        ],
+        [
+          "2026-09-17",
+          95.93
+        ],
+        [
+          "2026-09-18",
+          95.87
+        ],
+        [
+          "2026-09-21",
+          95.81
+        ],
+        [
+          "2026-09-22",
+          95.59
+        ],
+        [
+          "2026-09-23",
+          95.74
+        ],
+        [
+          "2026-09-24",
+          95.96
+        ],
+        [
+          "2026-09-25",
+          95.81
+        ],
+        [
+          "2026-09-28",
+          95.98
+        ],
+        [
+          "2026-09-29",
+          95.98
+        ],
+        [
+          "2026-09-30",
+          95.83
+        ],
+        [
+          "2026-10-01",
+          96.32
+        ],
+        [
+          "2026-10-02",
+          96.31
+        ],
+        [
+          "2026-10-05",
+          96.29
+        ],
+        [
+          "2026-10-06",
+          96.42
+        ],
+        [
+          "2026-10-07",
+          96.76
+        ],
+        [
+          "2026-10-08",
+          96.78
+        ],
+        [
+          "2026-10-09",
+          96.73
+        ],
+        [
+          "2026-10-13",
+          95.28
+        ],
+        [
+          "2026-10-14",
+          95.15
+        ],
+        [
+          "2026-10-15",
+          95.06
+        ],
+        [
+          "2026-10-16",
+          94.96
+        ],
+        [
+          "2026-10-19",
+          94.93
+        ],
+        [
+          "2026-10-20",
+          94.91
+        ],
+        [
+          "2026-10-21",
+          94.46
+        ],
+        [
+          "2026-10-22",
+          94.82
+        ],
+        [
+          "2026-10-23",
+          94.94
+        ],
+        [
+          "2026-10-26",
+          95.19
+        ],
+        [
+          "2026-10-27",
+          95.12
+        ],
+        [
+          "2026-10-28",
+          95.22
+        ],
+        [
+          "2026-10-29",
+          95.26
+        ],
+        [
+          "2026-10-30",
+          94.94
+        ],
+        [
+          "2026-11-02",
+          94.9
+        ],
+        [
+          "2026-11-03",
+          94.74
+        ],
+        [
+          "2026-11-04",
+          94.64
+        ],
+        [
+          "2026-11-05",
+          94.48
+        ],
+        [
+          "2026-11-06",
+          93.91
+        ],
+        [
+          "2026-11-09",
+          93.93
+        ],
+        [
+          "2026-11-10",
+          93.93
+        ],
+        [
+          "2026-11-12",
+          94.04
+        ],
+        [
+          "2026-11-13",
+          94.24
+        ],
+        [
+          "2026-11-16",
+          93.92
+        ],
+        [
+          "2026-11-17",
+          93.47
+        ],
+        [
+          "2026-11-18",
+          93.47
+        ],
+        [
+          "2026-11-19",
+          93.29
+        ],
+        [
+          "2026-11-20",
+          92.67
+        ],
+        [
+          "2026-11-23",
+          92.91
+        ],
+        [
+          "2026-11-24",
+          92.91
+        ],
+        [
+          "2026-11-25",
+          92.23
+        ],
+        [
+          "2026-11-27",
+          92.99
+        ],
+        [
+          "2026-11-30",
+          92.3
+        ],
+        [
+          "2026-12-01",
+          92.5
+        ],
+        [
+          "2026-12-02",
+          92.98
+        ],
+        [
+          "2026-12-03",
+          92.87
+        ],
+        [
+          "2026-12-04",
+          92.97
+        ],
+        [
+          "2026-12-07",
+          92.73
+        ],
+        [
+          "2026-12-08",
+          92.54
+        ],
+        [
+          "2026-12-09",
+          92.44
+        ],
+        [
+          "2026-12-10",
+          92.67
+        ],
+        [
+          "2026-12-11",
+          92.33
+        ],
+        [
+          "2026-12-14",
+          92.18
+        ],
+        [
+          "2026-12-15",
+          91.99
+        ],
+        [
+          "2026-12-16",
+          92.09
+        ],
+        [
+          "2026-12-17",
+          92.29
+        ],
+        [
+          "2026-12-18",
+          92.31
+        ]
+      ],
+      "dollar": [
+        [
+          "2026-09-15",
+          118.8822
+        ],
+        [
+          "2026-09-16",
+          118.9206
+        ],
+        [
+          "2026-09-17",
+          119.3489
+        ],
+        [
+          "2026-09-18",
+          119.5133
+        ],
+        [
+          "2026-09-21",
+          119.4014
+        ],
+        [
+          "2026-09-22",
+          119.5933
+        ],
+        [
+          "2026-09-23",
+          120.1169
+        ],
+        [
+          "2026-09-24",
+          120.5521
+        ],
+        [
+          "2026-09-25",
+          120.33
+        ],
+        [
+          "2026-09-28",
+          120.6958
+        ],
+        [
+          "2026-09-29",
+          121.0296
+        ],
+        [
+          "2026-09-30",
+          120.9693
+        ],
+        [
+          "2026-10-01",
+          121.7882
+        ],
+        [
+          "2026-10-02",
+          121.3848
+        ],
+        [
+          "2026-10-05",
+          121.2708
+        ],
+        [
+          "2026-10-06",
+          120.8976
+        ],
+        [
+          "2026-10-07",
+          121.2558
+        ],
+        [
+          "2026-10-08",
+          121.4469
+        ],
+        [
+          "2026-10-09",
+          121.6023
+        ],
+        [
+          "2026-10-13",
+          121.4433
+        ],
+        [
+          "2026-10-14",
+          122.0037
+        ],
+        [
+          "2026-10-15",
+          121.5693
+        ],
+        [
+          "2026-10-16",
+          121.4048
+        ],
+        [
+          "2026-10-19",
+          121.3248
+        ],
+        [
+          "2026-10-20",
+          121.116
+        ],
+        [
+          "2026-10-21",
+          121.3422
+        ],
+        [
+          "2026-10-22",
+          121.3531
+        ],
+        [
+          "2026-10-23",
+          121.3202
+        ],
+        [
+          "2026-10-26",
+          121.6042
+        ],
+        [
+          "2026-10-27",
+          121.6622
+        ],
+        [
+          "2026-10-28",
+          121.8491
+        ],
+        [
+          "2026-10-29",
+          121.7361
+        ],
+        [
+          "2026-10-30",
+          121.6656
+        ],
+        [
+          "2026-11-02",
+          121.3702
+        ],
+        [
+          "2026-11-03",
+          121.8084
+        ],
+        [
+          "2026-11-04",
+          121.3983
+        ],
+        [
+          "2026-11-05",
+          121.5061
+        ],
+        [
+          "2026-11-06",
+          121.8803
+        ],
+        [
+          "2026-11-09",
+          121.6623
+        ],
+        [
+          "2026-11-10",
+          122.1143
+        ],
+        [
+          "2026-11-12",
+          122.5433
+        ],
+        [
+          "2026-11-13",
+          122.6503
+        ],
+        [
+          "2026-11-16",
+          122.8617
+        ],
+        [
+          "2026-11-17",
+          122.6097
+        ],
+        [
+          "2026-11-18",
+          123.1376
+        ],
+        [
+          "2026-11-19",
+          123.5253
+        ],
+        [
+          "2026-11-20",
+          123.5978
+        ],
+        [
+          "2026-11-23",
+          124.0404
+        ],
+        [
+          "2026-11-24",
+          123.9998
+        ],
+        [
+          "2026-11-25",
+          124.1034
+        ],
+        [
+          "2026-11-27",
+          123.9881
+        ],
+        [
+          "2026-11-30",
+          124.3334
+        ],
+        [
+          "2026-12-01",
+          124.3031
+        ],
+        [
+          "2026-12-02",
+          124.4114
+        ],
+        [
+          "2026-12-03",
+          124.6154
+        ],
+        [
+          "2026-12-04",
+          124.5892
+        ],
+        [
+          "2026-12-07",
+          124.5827
+        ],
+        [
+          "2026-12-08",
+          124.7366
+        ],
+        [
+          "2026-12-09",
+          124.5577
+        ],
+        [
+          "2026-12-10",
+          125.2032
+        ],
+        [
+          "2026-12-11",
+          125.1602
+        ],
+        [
+          "2026-12-14",
+          125.5745
+        ],
+        [
+          "2026-12-15",
+          125.573
+        ],
+        [
+          "2026-12-16",
+          126.1337
+        ],
+        [
+          "2026-12-17",
+          125.7824
+        ],
+        [
+          "2026-12-18",
+          125.8799
+        ]
+      ]
+    },
+    "flow": [
+      {
+        "name": "Chinese shares",
+        "week": "unclear",
+        "month": "in",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Euro area shares",
+        "week": "in",
+        "month": "unclear",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Emerging-market shares",
+        "week": "in",
+        "month": "unclear",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Long-term US government bonds",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-23",
+        "confirmed": true
+      },
+      {
+        "name": "Riskier US company bonds",
+        "week": "in",
+        "month": "in",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Copper",
+        "week": "in",
+        "month": "unclear",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Bitcoin",
+        "week": "in",
+        "month": "out",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "South Korean shares",
+        "week": "in",
+        "month": "in",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Brazilian shares",
+        "week": "in",
+        "month": "in",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "Indian shares",
+        "week": "out",
+        "month": "unclear",
+        "date": "2026-12-23",
+        "confirmed": false
+      },
+      {
+        "name": "US dollar",
+        "week": "unclear",
+        "month": "in",
+        "date": "2026-12-23",
+        "confirmed": true
+      },
+      {
+        "name": "Gold",
+        "week": "out",
+        "month": "unclear",
+        "date": "2026-12-23",
+        "confirmed": false
+      }
+    ],
+    "trends": {
+      "fed": {
+        "title": "The Federal Reserve's main rate",
+        "note": "Each time it changed",
+        "steps": true,
+        "points": [
+          {
+            "label": "Sep 2025",
+            "value": 4.125,
+            "shown": "4-4.25%"
+          },
+          {
+            "label": "Oct 2025",
+            "value": 3.875,
+            "shown": "3.75-4%"
+          },
+          {
+            "label": "Dec 2025",
+            "value": 3.625,
+            "shown": "3.5-3.75%"
+          },
+          {
+            "label": "Sep 2026",
+            "value": 3.875,
+            "shown": "3.75-4%"
+          },
+          {
+            "label": "Dec 2026",
+            "value": 4.125,
+            "shown": "4-4.25%"
+          }
+        ],
+        "whose": "Fed officials",
+        "forecast": [
+          {
+            "label": "End 2027",
+            "value": 4.6,
+            "shown": "4.6%"
+          }
+        ]
+      },
+      "rupee": {
+        "title": "Rupees for one US dollar",
+        "note": "Month end, newest provisional. A higher line is a weaker rupee",
+        "points": [
+          {
+            "label": "Aug",
+            "value": 95.16,
+            "shown": "95.16"
+          },
+          {
+            "label": "Sep",
+            "value": 95.83,
+            "shown": "95.83"
+          },
+          {
+            "label": "Oct",
+            "value": 94.94,
+            "shown": "94.94"
+          },
+          {
+            "label": "Nov",
+            "value": 92.3,
+            "shown": "92.30"
+          },
+          {
+            "label": "23 Dec",
+            "value": 92.83,
+            "shown": "92.83"
+          }
+        ],
+        "whose": "RBI survey, middle view",
+        "forecast": [
+          {
+            "label": "Mar 2027",
+            "value": 94.0,
+            "shown": "94"
+          },
+          {
+            "label": "Jun 2027",
+            "value": 95.0,
+            "shown": "95"
+          }
+        ]
+      },
+      "foreign": {
+        "title": "Foreign investors' money in Indian shares",
+        "note": "Net buying or selling each month, crore rupees",
+        "points": [
+          {
+            "label": "Aug",
+            "value": 29631,
+            "shown": "+29,631"
+          },
+          {
+            "label": "Sep",
+            "value": -35861,
+            "shown": "-35,861"
+          },
+          {
+            "label": "Oct",
+            "value": -34843,
+            "shown": "-34,843"
+          },
+          {
+            "label": "Nov",
+            "value": 156000,
+            "shown": "+1.56 lakh"
+          },
+          {
+            "label": "Dec so far",
+            "value": 30684,
+            "shown": "+30,684"
+          }
+        ]
+      }
+    },
+    "outlook": {
+      "title": "When US rates rise",
+      "summary": "US interest rates have risen, while Federal Reserve officials themselves forecast 4.6% by the end of 2027. At the same time, foreign investors bought net Indian shares in November and December 2026. Higher US rates usually pressure emerging market assets, but strong foreign inflows pull the other way.",
+      "reads": {
+        "fed": "The US central bank raised its rate to 4% to 4.25% in December 2026, while Federal Reserve officials themselves forecast 4.6% by the end of 2027.",
+        "rupee": "The rupee closed at 92.83 per dollar on 23 December 2026, while forecasters surveyed by the Reserve Bank of India put the dollar at 94 rupees at the end of March 2027.",
+        "foreign": "Foreign investors bought a net 1.56 lakh crore rupees of Indian shares in November 2026 and 30,684 crore rupees in December 2026."
+      },
+      "assets": [
+        {
+          "asset": "Bonds already issued",
+          "effect": "pressured",
+          "why": "New bonds pay more, so old ones fall",
+          "facts": [
+            1,
+            18
+          ]
+        },
+        {
+          "asset": "Gold",
+          "effect": "either",
+          "why": "Pays no interest, but doesn't always fall",
+          "facts": [
+            8,
+            22,
+            23
+          ]
+        },
+        {
+          "asset": "Rupee",
+          "effect": "either",
+          "why": "US rates pull money out, inflows help",
+          "facts": [
+            8,
+            19,
+            20
+          ]
+        },
+        {
+          "asset": "Indian shares",
+          "effect": "either",
+          "why": "It depends on foreign money",
+          "facts": [
+            8,
+            16,
+            17,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  "caption_text": "US interest rates have turned up again, and Federal Reserve officials themselves forecast 4.6% by the end of 2027. Forecasters the RBI surveys see 94 rupees to a dollar by the end of March 2027. Foreign investors bought a record ₹1.56 lakh crore of Indian shares in November. Why bonds react: when new bonds pay more, older ones lose value on paper, which is called mark to market. Over time, higher interest usually draws buyers back. In worried times government bonds are often a safe haven, though a weaker one when inflation is high. Gold, the rupee and Indian shares can go either way.",
+  "caption": "Where is money moving now? 3 charts, seen from India\n\nUS interest rates have turned up again, and Federal Reserve officials themselves forecast 4.6% by the end of 2027. Forecasters the RBI surveys see 94 rupees to a dollar by the end of March 2027. Foreign investors bought a record ₹1.56 lakh crore of Indian shares in November. Why bonds react: when new bonds pay more, older ones lose value on paper, which is called mark to market. Over time, higher interest usually draws buyers back. In worried times government bonds are often a safe haven, though a weaker one when inflation is high. Gold, the rupee and Indian shares can go either way.\n\nSources: US Treasury (23 Dec 2026), Money Flow (23 Dec 2026), ETV Bharat (23 Dec 2026), Goa Chronicle (21 Dec 2026), US Federal Reserve (18 Dec 2026, 10 Dec 2026, 9 Dec 2026, 16 Oct 2026), Reserve Bank of India (4 Dec 2026), Business Standard (2 Dec 2026), Millennium Post (1 Nov 2026), European Central Bank (22 Nov 2023), Bank for International Settlements (8 Mar 2023), World Gold Council (21 Apr 2021), US Securities and Exchange Commission (26 Jun 2013), release calendars of the agencies named.\n\nMoney Flow reads direction from price and trading volume. It is not a measure of actual fund flows, and it is not a forecast.\n\nThe forecasts are those of the Federal Reserve's officials and of the forecasters the RBI surveys, on the dates given. Forecasts often turn out wrong. The asset table shows what has usually happened in the past. It does not say what will happen.\n\nFor information and education only. This is not investment advice, or a recommendation to buy, sell or hold any security. This channel is not registered with SEBI as an investment adviser or research analyst. Figures can be revised. Please speak to a SEBI-registered adviser before you make an investment decision. Script and voice are AI-assisted.\n\n#economy #globalmarkets #moneyflow",
+  "second_check": true
+}
