@@ -177,6 +177,18 @@ class Listening(unittest.TestCase):
         self.assertTrue(self.said(self.SCRIPT.replace('advice.', 'advi'), abrupt=True)); self.assertTrue(self.said(self.SCRIPT.replace('not investment advice.', '')))
         self.assertTrue(self.said(self.SCRIPT.replace('Foreign investors sold Indian shares on Tuesday. ', ''))); self.assertTrue(self.said('', abrupt=True, there=False))
 
+    def test_a_film_is_timed_from_the_voice_and_not_from_the_music(self):
+        import align, listen
+        keep = listen.check, listen.last_sound, align.sphinx, reel.duration
+        listen.check, align.sphinx = (lambda *a: ('', '')), (lambda *a: [])
+        listen.last_sound = lambda a: 28.2 if a == 'voice.wav' else 29.1   # a note of the music at 29.1
+        try:
+            reel.duration = lambda a: 29.86
+            reel.check_film('reel.mp4', self.SCRIPT, 'voice.wav')
+            reel.duration = lambda a: 29.0
+            with self.assertRaises(RuntimeError): reel.check_film('reel.mp4', self.SCRIPT, 'voice.wav')
+        finally: listen.check, listen.last_sound, align.sphinx, reel.duration = keep
+
 
 class Drawing(unittest.TestCase):
     def test_long_figures_and_headings_fit_their_space(self):

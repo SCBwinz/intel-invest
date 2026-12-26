@@ -979,12 +979,13 @@ def tts(text, path, least=20):
     return duration(path)
 
 
-def check_film(video, text):
-    """The finished video, not only the voice: every word must be in it, with a quiet moment after the last one."""
+def check_film(video, text, voice):
+    """The finished video, not only the voice: every word must be in it, with a quiet moment after the last one.
+    Where the voice ends is read from the voice alone, because a note of the music can be louder than the check allows for."""
     import align, listen
     problem, how = listen.check(video, text, align.sphinx(video, text.split()))
     if problem: raise RuntimeError(f'The finished video does not carry the whole voice: {one_line(problem, 160)}.')
-    last = listen.last_sound(video)
+    last = listen.last_sound(voice)
     if duration(video) - last < HOLD - .3: raise RuntimeError('The finished video ends too soon after the last word.')
     print(f'Finished video checked {one_line(how, 200)}; the last word ends at {last:.1f} s and the video at {duration(video):.1f} s.')
 
@@ -1043,7 +1044,7 @@ def render(d, audio=None):
     print(f'Narration: {seconds:.1f} s.')
     video = OUT / 'reel.mp4'
     reel = animate(d, audio, video, seconds)
-    if spoken: check_film(video, '\n\n'.join(s['narration'] for s in d['scenes']))
+    if spoken: check_film(video, '\n\n'.join(s['narration'] for s in d['scenes']), audio)
     reel.cover(OUT / 'cover.jpg')
     return video
 
