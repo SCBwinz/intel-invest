@@ -1,0 +1,34 @@
+name: Ask Meta why
+
+# Read-only: asks Meta why it refuses this channel's token and which app the token belongs to. It posts and changes nothing.
+# The answer is locked with the certificate given here, because a public repository's run pages are public.
+on:
+  workflow_dispatch:
+    inputs:
+      seal:
+        description: The reviewer's certificate, as one line of base64 (see the README)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the certificate
+        run: |
+          jq -r '.inputs.seal // ""' "$GITHUB_EVENT_PATH" | base64 -d > "$RUNNER_TEMP/seal.pem"
+          openssl x509 -in "$RUNNER_TEMP/seal.pem" -noout -checkend 0 >/dev/null || { echo "::error::Give a valid certificate."; exit 1; }
+      - name: Ask
+        env:
+          ACCOUNT_ID: ${{ secrets.IG_USER_ID }}
+          ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        run: |
+          python3 scripts/ask_meta.py
+          echo "LOCKED $(openssl cms -encrypt -binary -aes256 -outform DER -in answer.json "$RUNNER_TEMP/seal.pem" | base64 -w0)"
