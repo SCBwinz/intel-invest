@@ -1,5 +1,15 @@
 {
-  "published": [],
+  "published": [
+    {
+      "video_sha256": "65db9ad642a2725e8128665c9439e066e9c36e47d277133dbab3fc660ac3950e",
+      "date": "2026-12-26",
+      "kind": "macro",
+      "story": "Three money trends: US rates, the rupee, foreign money",
+      "topic": "Three money trends: US rates, the rupee, foreign money",
+      "made_on": "2026-12-24",
+      "posted_by_hand": "Sumit, in the Instagram app; reported 26 December 2026, 9:41 PM IST"
+    }
+  ],
   "pending": null,
   "youtube": [],
   "youtube_pending": null
