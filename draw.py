@@ -166,6 +166,7 @@ class Card:
 
     def draw_flow(self, t):
         found = {r['name']: r for r in self.data['flow']}; rows = [found[n] for n in self.v['rows']]; n = len(rows)
+        if n == 1: return self.one_flow(rows[0], t)
         col = (self.w - 300, self.w - 118)
         self.text(56, 44, 'Money coming in or going out', 38, 750, INK, 'la'); self.text(56, 92, 'Read from price and trading volume', 26, 500, GREY, 'la')
         for x, w in zip(col, ('Week', 'Month')): self.text(x, 92, w, 28, 650, GREY, 'ma')
@@ -182,6 +183,19 @@ class Card:
                 self.box(x - 74, y - 48, x + 74, y + 48, 18, mix(CREAM, c, .14 * q))
                 self.sign(x - 40, y, 30, way, mix(CREAM, c, q))
                 self.text(x + 20, y + 2, {'in': 'In', 'out': 'Out'}.get(way, 'Mixed'), 36 if way in ('in', 'out') else 30, 800, mix(CREAM, c, q), 'mm')
+
+    def one_flow(self, r, t):
+        """A single Money Flow row, large enough to fill the card: its week and its month side by side."""
+        f = fit(r['name'], (self.w - 112) * S, 64 * S, 40 * S, 1, 800)
+        self.d.text((56 * S, 78 * S), r['name'], font=f, fill=INK, anchor='lm'); self.text(56, 128, 'Money in or out, read from price and trading volume', 28, 500, GREY, 'la')
+        wide, top, foot = (self.w - 112 - 32) / 2, 200, self.h - 48
+        for j, (head, way) in enumerate((('Week', r['week']), ('Month', r['month']))):
+            q, x = ease((t - .1 - .2 * j) / .4), 56 + j * (wide + 32)
+            c = {'in': IN, 'out': OUT}.get(way, GREY)
+            self.box(x, top, x + wide, foot, 24, mix(CREAM, c, .14 * q)); mid = (top + foot) / 2 + 26
+            self.text(x + 32, top + 26, head, 36, 700, mix(CREAM, INK, .25 + .75 * q), 'la')
+            if q <= 0: continue
+            self.sign(x + 72, mid, 62, way, mix(CREAM, c, q)); self.text(x + 128, mid + 2, {'in': 'In', 'out': 'Out'}.get(way, 'Mixed'), 92 if way in ('in', 'out') else 60, 800, mix(CREAM, c, q), 'lm')
 
     def draw_number(self, t):
         # The figure is shown whole from the start: a counting number would put wrong figures on screen on the way.
