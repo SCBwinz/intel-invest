@@ -312,5 +312,16 @@ class Question(unittest.TestCase):
         self.assertAlmostEqual(owed, 0, places=2); self.assertEqual(sums.rupees(1234567), '12,34,567')
 
 
+
+class WhoseToken(unittest.TestCase):
+    def test_app_number(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+        import ask_meta
+        # The published first letters of tokens of Meta's own apps, which open nothing, beside those apps' numbers.
+        for start, app in (('EAACEdEose0cBA', 145634995501895), ('EAAAAAYsX7TsBA', 6628568379), ('EAAAAUaZA8jlABA', 350685531728), ('EAAGNO4a7r2wBA', 436761779744620), ('EAABsbCS1iHgBA', 119211728144504)):
+            self.assertEqual(ask_meta.app_in(start), app)
+        self.assertIsNone(ask_meta.app_in('IGQVJabcdefghij'))
+
+
 if __name__ == '__main__':
     unittest.main()
