@@ -82,3 +82,6 @@ publishers:
   - name: Goa Chronicle
     domain: goachronicle.com
     feeds: []
+  - name: Millennium Post
+    domain: millenniumpost.in
+    feeds: []

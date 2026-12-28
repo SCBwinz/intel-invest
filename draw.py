@@ -218,8 +218,9 @@ class Card:
             self.box(60, y + 56, 60 + max(24, 630 * b['value'] / top * k), y + 56 + thick, 12, OUT if best else mix(IN, CREAM, .25))
             num = f'{b["value"]:.{0 if float(b["value"]).is_integer() else len(str(b["value"]).split(".")[1])}f}'
             if unit == '₹': num, tail = '₹' + rupees(b['value']), ''
+            elif unit == '$': num, tail = '$' + num, ''
             else: tail = ('' if unit.startswith('%') or not unit else ' ') + unit
-            self.text(716, y + 58 + thick / 2, num + tail, 58 if len(num + tail) < 7 else 46 if unit == '₹' else 36, 800, INK, 'lm')
+            self.text(716, y + 58 + thick / 2, num + tail, 58 if len(num + tail) < 7 else 46 if unit in ('₹', '$') else 36, 800, INK, 'lm')
 
     def draw_timeline(self, t):
         pts = self.v['points']; n = len(pts); big = {2: 1.35, 3: 1.15}.get(n, 1.)
