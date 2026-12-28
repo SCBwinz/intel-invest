@@ -378,13 +378,14 @@ class Reel:
         self.d, self.cuts = d, cuts
         self.back = ledger()
         self.pages = [self.page(s) for s in d['scenes']]
+        self.last_page = self.page(d['scenes'][-1], small_line=False)   # once the voice has ended the same line stands large instead
         self.cards = [Card(s['visual'], d.get('data'), cuts[i + 1] - cuts[i]) for i, s in enumerate(d['scenes'])]
         x, y, w, h = CARD
         img = Image.new('L', (W, H), 0)
         ImageDraw.Draw(img).rounded_rectangle([x + 4, y + 16, x + w - 4, y + h + 14], 34, fill=120)
         self.shade = img.filter(ImageFilter.GaussianBlur(18))
 
-    def page(self, s, cover=False):
+    def page(self, s, cover=False, small_line=True):
         """The still parts of a scene: a layer that stays put, and the layer that slides in."""
         still, moving = Image.new('RGBA', (W, H), (*PAGE, 0)), Image.new('RGBA', (W, H), (*PAGE, 0))
         a = ImageDraw.Draw(still)
@@ -392,7 +393,7 @@ class Reel:
         a.text((70, 184), self.d['under'], font=font(33, 600), fill=GOLD, anchor='la')
         made = dt.date.fromisoformat(self.d['made_on'])
         a.text((1010, 138), f'{made.day} {made:%b %Y}', font=font(32, 600), fill=SAGE, anchor='ra')
-        a.text((70, 1588), rules.ON_SCREEN, font=font(31, 600), fill=SAGE, anchor='la')
+        if small_line: a.text((70, 1588), rules.ON_SCREEN, font=font(31, 600), fill=SAGE, anchor='la')
         b = ImageDraw.Draw(moving)
         head = self.d.get('caption_hook') if cover else s['heading']
         size, g = 98 if cover else 94, fit(s['body'], 920, 46, 38, 2, 500)
@@ -449,12 +450,20 @@ class Reel:
                 x += f.getlength(word + ' '); k += 1
             y += 74
 
-    def frame(self, t, scene, words, group):
+    def closing(self, img):
+        """The written disclaimer, large and in the caption's place once the voice has ended: it is shown, not spoken."""
+        d = ImageDraw.Draw(img); f = font(56, 750); rows = rules.ON_SCREEN.replace(', ', ',\n').split('\n')
+        wide = max(f.getlength(r) for r in rows); high = len(rows) * 66; y = 1466 - high / 2
+        d.rounded_rectangle([(W - wide) / 2 - 36, y - 18, (W + wide) / 2 + 36, y + high + 14], 22, fill=CREAM)
+        for row in rows: d.text((W / 2, y), row, font=f, fill=INK, anchor='ma'); y += 66
+
+    def frame(self, t, scene, words, group, ended=False):
         since = t - self.cuts[scene]
         shown = since + 9 if not scene and self.d.get('edition') == 'question' else since   # a question Reel opens on its finished picture
-        img = self.compose(t, scene, self.pages[scene], self.cards[scene].image(shown), since)
+        img = self.compose(t, scene, self.last_page if ended else self.pages[scene], self.cards[scene].image(shown), since)
         self.bars_on_top(img, t)
-        if group: self.caption(img, words, group, t)
+        if ended: self.closing(img)
+        elif group: self.caption(img, words, group, t)
         return img
 
     def cover(self, path):
@@ -503,7 +512,7 @@ def animate(d, audio, out, seconds):
         scene = min(n - 1, max([i for i in range(n) if cuts[i] <= t + 1e-6], default=0))
         while g < len(groups) - 1 and t >= words[groups[g + 1][0]]['start'] - .04: g += 1
         group = groups[g] if groups and t >= words[groups[g][0]]['start'] - .04 and words[groups[g][0]]['scene'] == scene else []
-        enc.stdin.write(reel.frame(t, scene, words, group).tobytes())
+        enc.stdin.write(reel.frame(t, scene, words, group, bool(words) and t >= words[-1]['end'] + .3).tobytes())
     enc.stdin.close()
     if enc.wait() != 0: raise RuntimeError('Video encoding failed')
     bed(seconds, cuts, music)

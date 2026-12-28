@@ -28,7 +28,7 @@ def good():
          ({'type': 'chain', 'steps': ['US rates rise', 'The dollar pays more', 'Imports cost more rupees']}, [1]), ({'type': 'timeline', 'points': [{'date': '23 Dec 2026', 'label': 'US rate at 5.03%'}, {'date': '13 Jan 2027', 'label': 'US inflation'}]}, [1, 5])]
     scenes = [{'heading': 'America pays above 5% to borrow', 'body': 'The rate was 4.84% on 15 December', 'narration': say, 'facts': f, 'visual': x} for x, f in v]
     scenes[1].update(heading='US prices are up 3.8% in a year', body='Official figure for November', narration='Prices in America rose 3.8% in the year to November, so the central bank there still has work to do, and money there still pays more.'); scenes[2].update(heading='Money left long US bonds', body='Over the week and the month')
-    scenes[4].update(heading='New US price figures come in January', body='From the US labour statistics office', narration='The next official price figures from America are due on 13 January 2027, so that is the date to know. ' + rules.SPOKEN)
+    scenes[4].update(heading='New US price figures come in January', body='From the US labour statistics office', narration='The next official price figures from America are due on 13 January 2027, so that is the date to know, and not before.')
     return {'story': 'US 10-year rate back above 5%', 'caption_hook': 'America now pays above 5% to borrow for ten years', 'caption': 'The US 10-year yield was 5.03% on 23 December.', 'scenes': scenes}
 
 
@@ -107,8 +107,7 @@ class Script(unittest.TestCase):
         self.assertIn('not in a Money Flow fact', self.found(lambda d: d['scenes'][2]['visual'].__setitem__('rows', ['Indian shares'])))
         self.assertIn('not a Money Flow row', self.found(lambda d: d['scenes'][2]['visual'].__setitem__('rows', ['Gold'])))
 
-    def test_the_closing_sentence_labels_and_jargon(self):
-        self.assertIn('must end with', self.found(lambda d: d['scenes'][4].__setitem__('narration', d['scenes'][0]['narration'])))
+    def test_labels_and_jargon(self):
         self.assertIn('only a label', self.found(lambda d: d['scenes'][3].__setitem__('heading', 'What it means for India')))
         self.assertIn('foreign investors', self.found(lambda d: d['scenes'][3].__setitem__('body', 'FPIs sold this week')))
 
@@ -183,7 +182,7 @@ class Listening(unittest.TestCase):
         listen.check, align.sphinx = (lambda *a: ('', '')), (lambda *a: [])
         listen.last_sound = lambda a: 28.2 if a == 'voice.wav' else 29.1   # a note of the music at 29.1
         try:
-            reel.duration = lambda a: 29.86
+            reel.duration = lambda a: 30.46
             reel.check_film('reel.mp4', self.SCRIPT, 'voice.wav')
             reel.duration = lambda a: 29.0
             with self.assertRaises(RuntimeError): reel.check_film('reel.mp4', self.SCRIPT, 'voice.wav')
@@ -285,7 +284,7 @@ class Question(unittest.TestCase):
              'visual': {'type': 'bars', 'unit': '%', 'bars': [{'label': 'Flat rate', 'value': 10}, {'label': 'On what you still owe', 'value': 17.9}]}},
             {'heading': 'A flat rate forgets what you repaid', 'body': 'Interest over 3 years, at 10%', 'narration': 'A flat rate charges interest on the whole loan to the end, even when half is paid back. A reducing rate charges only what you still owe.', 'facts': [1, 2],
              'visual': {'type': 'bars', 'unit': '₹', 'bars': [{'label': 'Flat rate', 'value': 30000}, {'label': 'Reducing rate', 'value': 16162}]}},
-            {'heading': 'The question that settles it', 'body': 'Flat rate, or reducing balance?', 'narration': 'So one question tells you what a loan costs: is this rate flat or reducing? ' + rules.SPOKEN, 'facts': [3],
+            {'heading': 'The question that settles it', 'body': 'Flat rate, or reducing balance?', 'narration': 'So one question tells you what a loan costs: is this rate flat or reducing?', 'facts': [3],
              'visual': {'type': 'number', 'value': '17.9%', 'label': 'What 10% flat means on this loan'}}]}
 
     def found(self): return ' '.join(reel.problems(self.d, self.facts, self.data))
@@ -325,6 +324,25 @@ class WhoseToken(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WrittenNotSpoken(unittest.TestCase):
+    """The disclaimer is written on every scene, large at the end, and in the caption. The voice never says it."""
+    def test_a_script_that_speaks_it_is_refused(self):
+        d = good(); self.assertEqual(reel.problems(d, FACTS, DATA), [])
+        for line in (rules.SPOKEN, 'And this is not investment advice at all.'):
+            d = good(); d['scenes'][4]['narration'] += ' ' + line
+            self.assertIn('must not speak a disclaimer', ' '.join(reel.problems(d, FACTS, DATA)))
+
+    def test_an_older_script_loses_it(self):
+        self.assertEqual(rules.unspoken('The truce runs to 10 July. ' + rules.SPOKEN), 'The truce runs to 10 July.')
+
+    def test_it_is_drawn_large_once_the_voice_has_ended(self):
+        import draw, numpy as np
+        d = {**reel.sample(), 'brand': 'B', 'under': 'U', 'made_on': '2020-01-31'}; r = draw.Reel(d, [0, 2, 4, 6, 8, 10])
+        words = [{'text': 'over.', 'scene': 4, 'start': 8.5, 'end': 9}]
+        light = lambda ended: (np.asarray(r.frame(9.8, 4, words, [0], ended))[1400:1540].min(2) > 200).mean()
+        self.assertGreater(light(True), light(False) * 1.5)
 
 
 class Turns(unittest.TestCase):

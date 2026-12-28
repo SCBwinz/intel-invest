@@ -14,7 +14,7 @@ bonds or an index, whoever made it.
 import re
 
 ON_SCREEN = 'News and analysis, not investment advice'
-SPOKEN = 'This is news, not investment advice.'
+SPOKEN = 'This is news, not investment advice.'   # said in the voice until 28 December 2026; the owner wants it written only, so it is never spoken now
 FLOW_NOTE = 'Money Flow reads direction from price and trading volume. It is not a measure of actual fund flows, and it is not a forecast.'
 DISCLAIMER = ('For information and education only. This is not investment advice, or a recommendation to buy, sell or hold any security. '
               'This channel is not registered with SEBI as an investment adviser or research analyst. Figures can be revised. '
@@ -57,6 +57,11 @@ ASSET = re.compile(r'\b(?:shares|stocks?|equit\w+|gold|silver|bonds?|bitcoin|ind
 
 def sentences(text):
     return [x for x in re.split(r'(?<=[.!?;])\s+', str(text)) if x.strip()]
+
+
+def unspoken(text):
+    """A narration without the old spoken disclaimer, for scripts written before it went."""
+    return ' '.join(str(text).replace(SPOKEN, ' ').split())
 
 
 def broken(text, brand='', forecast=False):
