@@ -1,0 +1,12 @@
+{
+  "yes": "The channel's owner said yes to these four exact videos on 28 December 2026, 7:05 PM India time, up to two a day",
+  "since": "2026-12-28T13:35:00+00:00",
+  "a_day": 2,
+  "hours_apart": 3,
+  "reels": [
+    {"run_id": "52081877362", "sha256": "5f988046d221686839ce4719f08d9fa96f3cf352baf40641a5cfacdb04be9e6b", "not_before": "2026-12-28T19:55:00+05:30", "last_day": "2026-12-31"},
+    {"run_id": "51754480521", "sha256": "31229ae90e646aab72ad478e82fa3a5808743cced25e5620b21b9d9bbdc863e6", "not_before": "2026-12-29T13:00:00+05:30", "last_day": "2027-01-08"},
+    {"run_id": "51921266052", "sha256": "7518ea152b07f7d0f73558e613ec8e0b03e1f1a3e77a28d60317e091582a9fc0", "not_before": "2026-12-29T20:00:00+05:30", "last_day": "2027-01-09"},
+    {"run_id": "52256793027", "sha256": "65b06f557402d4982538546e75a50504b6d03886f476a25248d16516d7e8da9b", "not_before": "2026-12-30T20:00:00+05:30", "last_day": "2027-01-11"}
+  ]
+}

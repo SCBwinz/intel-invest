@@ -2,7 +2,7 @@
 import copy, datetime as dt, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import money, news, reel, rules, sums, trends
+import money, news, reel, rules, sums, trends, turns
 
 D = dt.date
 POINTS = [(D(2026, 12, 14), 4.86), (D(2026, 12, 15), 4.84), (D(2026, 12, 16), 4.90), (D(2026, 12, 17), 4.99), (D(2026, 12, 18), 4.98), (D(2026, 12, 21), 5.02), (D(2026, 12, 22), 5.02), (D(2026, 12, 23), 5.03)]
@@ -325,3 +325,46 @@ class WhoseToken(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Turns(unittest.TestCase):
+    """The approved Reels go out once each, in turn, and nothing goes out when something could be wrong."""
+    P = {'since': '2026-12-28T13:35:00+00:00', 'a_day': 2, 'hours_apart': 3, 'reels': [
+        {'run_id': '1', 'sha256': 'a', 'not_before': '2026-12-28T19:55:00+05:30', 'last_day': '2026-12-31'},
+        {'run_id': '2', 'sha256': 'b', 'not_before': '2026-12-29T13:00:00+05:30', 'last_day': '2027-01-08'}]}
+    CAPTION = 'Why did Indian shares fall last week?\n\nIndia fell.'
+
+    def at(self, day, hour, minute=0): return dt.datetime(2026, 12, day, hour, minute, tzinfo=news.IST)
+
+    def test_whose_turn(self):
+        state = {'published': [], 'pending': None}
+        turn = lambda when, s=state: (turns.due(self.P, s, when) or {}).get('run_id')
+        self.assertIsNone(turn(self.at(28, 19, 50))); self.assertEqual(turn(self.at(28, 20)), '1')
+        self.assertIsNone(turn(self.at(28, 23, 5))); self.assertIsNone(turn(self.at(29, 2)))
+        self.assertEqual(turn(self.at(31, 12)), '1'); self.assertEqual(turn(dt.datetime(2027, 1, 1, 12, tzinfo=news.IST)), '2')
+        up = {'published': [{'video_sha256': 'a'}], 'pending': None}
+        self.assertIsNone(turn(self.at(29, 12), up)); self.assertEqual(turn(self.at(29, 18), up), '2')
+        self.assertIsNone(turn(self.at(28, 20), {**state, 'held': {'why': 'x'}})); self.assertIsNone(turn(self.at(28, 20), {**state, 'pending': {'container': '9'}}))
+
+    def test_room_on_the_account(self):
+        state, now = {'published': [{'media_id': '5'}]}, self.at(29, 13)
+        old = {'id': '1', 'timestamp': '2026-12-26T13:17:44+0000', 'caption': 'Three money trends'}
+        turns.room([old], self.CAPTION, state, self.P, now)
+        turns.room([{'id': '5', 'timestamp': '2026-12-28T14:30:00+0000', 'caption': 'Another one'}, old], self.CAPTION, state, self.P, now)
+        with self.assertRaisesRegex(RuntimeError, 'on the account already'): turns.room([{**old, 'caption': 'WHY did Indian shares fall last week'}], self.CAPTION, state, self.P, now)
+        with self.assertRaisesRegex(RuntimeError, 'did not come from here'): turns.room([{'id': '8', 'timestamp': '2026-12-28T16:00:00+0000', 'caption': None}], self.CAPTION, state, self.P, now)
+        with self.assertRaises(turns.Wait): turns.room([{'id': '5', 'timestamp': '2026-12-29T06:30:00+0000', 'caption': 'Another one'}], self.CAPTION, state, self.P, now)
+
+    def test_sources_hold(self):
+        channel = {'publishers': [{'name': 'Example', 'domain': 'example.com'}]}
+        d = {'facts': [{'publisher': 'Money Flow', 'quote': 'x', 'url': 'u'}, {'publisher': 'Example', 'url': 'https://example.com/a', 'quote': 'prices rose by three percent in May'}]}
+        turns.sources_hold(d, channel, lambda i: {'text': 'It said prices rose by three percent in May.'})
+        with self.assertRaisesRegex(RuntimeError, 'not on its page'): turns.sources_hold(d, channel, lambda i: {'text': 'Corrected: prices fell.'})
+        def shut(i): raise news.Closed('no answer')
+        with self.assertRaises(turns.Wait): turns.sources_hold(d, channel, shut)
+
+    def test_the_list_itself(self):
+        p = turns.plan(); self.assertEqual(len({r['sha256'] for r in p['reels']}), len(p['reels'])); self.assertLessEqual(p['a_day'], 2)
+        for r in p['reels']:
+            self.assertRegex(r['sha256'], r'^[0-9a-f]{64}$'); self.assertRegex(r['run_id'], r'^\d+$')
+            self.assertLessEqual(dt.datetime.fromisoformat(r['not_before']).date().isoformat(), r['last_day'])

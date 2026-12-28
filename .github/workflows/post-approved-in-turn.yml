@@ -1,0 +1,76 @@
+name: Post approved Reels in turn
+
+# Posts the exact videos listed in approved.json, which the channel's owner has watched and said yes to: each one once, not before
+# its time, at most two a day and three hours apart. GitHub's timed runs can start hours late, so it looks twice an hour and each
+# look posts at most one. If anything is off it puts posting on hold (see turns.py) until someone has looked. It ends by itself
+# when every Reel in the list is up or past its last day.
+on:
+  schedule:
+    - cron: '7,37 7-17 28-31 12 *'   # 12:37 PM to 11:07 PM India time, 28 to 31 December
+  workflow_dispatch:
+    inputs:
+      check:
+        description: Only check the sources and the account for the Reels still to go, and post nothing
+        type: boolean
+        default: false
+
+concurrency:
+  group: intel-invest-reel
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  post:
+    if: ${{ vars.ENABLE_PUBLISH == 'true' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
+      IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt
+      - name: Check only, post nothing
+        if: ${{ inputs.check }}
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          git fetch -q --depth 1 origin approved
+          for r in $(jq -r '.reels[].run_id | select(test("^[0-9]+$"))' approved.json); do
+            mkdir -p "waiting/$r"; for f in reel.mp4 caption.txt script.json; do git show "FETCH_HEAD:approved/$r/$f" > "waiting/$r/$f"; done
+          done
+          python turns.py check
+      - name: Whose turn is it?
+        if: ${{ !inputs.check }}
+        id: turn
+        run: python turns.py pick
+      - name: Get its approved files
+        if: ${{ steps.turn.outputs.run_id != '' }}
+        env:
+          RUN_ID: ${{ steps.turn.outputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::The run ID is not a number."; exit 1; }
+          git fetch -q --depth 1 origin approved || { echo "::error::There is no approved branch yet."; exit 1; }
+          mkdir -p output
+          for f in reel.mp4 cover.jpg caption.txt script.json; do git show "FETCH_HEAD:approved/$RUN_ID/$f" > "output/$f" || { echo "::error::$f is missing from the approved folder."; exit 1; }; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Check it once more and post it
+        if: ${{ steps.turn.outputs.run_id != '' }}
+        env:
+          APPROVED_SHA256: ${{ steps.turn.outputs.sha256 }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: python turns.py post

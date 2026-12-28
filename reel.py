@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 import requests
 import yaml
 
-import money, news, rules, sums, trends
+import money, news, rules, sums, trends, turns
 from news import Closed, clean, figures
 
 OUT = Path('output'); OUT.mkdir(exist_ok=True)
@@ -1120,11 +1120,13 @@ def publish_instagram(state, d, video):
     record = record_of(d, video)
     if any(p.get('video_sha256') == record['video_sha256'] for p in state['published']):
         raise RuntimeError('This video is already on Instagram.')
-    if any(p.get('date') == TODAY for p in state['published']):
-        raise RuntimeError('A Reel was already posted today.')
+    agreed = turns.plan(record['video_sha256'])   # two a day only for the Reels in approved.json, on the owner's word
+    if sum(p.get('date') == TODAY for p in state['published']) >= (agreed['a_day'] if agreed else 1):
+        raise turns.Wait('today already has its Reels')
     try: graph('GET', ig, t, {'fields': 'username'})   # before anything is uploaded: is Meta answering this app at all?
     except RuntimeError as e:
         raise RuntimeError(f'Meta refused even to show the account ({one_line(e, 90)}), so nothing was uploaded or posted. If other channels are refused too, Meta is blocking the app: look for its notice in the app dashboard.') from None
+    if agreed: turns.room(graph('GET', ig + '/media', t, {'fields': 'id,timestamp,caption', 'limit': 25}).get('data', []), d['caption'], state, agreed, dt.datetime.now(dt.timezone.utc))
     pid = 'intel-invest/' + TODAY + '-' + str(int(time.time()))
     with video.open('rb') as f:
         upload = cloud('upload', {'public_id': pid, 'overwrite': 'false'}, files={'file': (video.name, f, 'video/mp4')})
