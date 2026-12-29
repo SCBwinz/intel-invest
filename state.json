@@ -19,7 +19,19 @@
       "media_id": "17928942708464008"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "18225886756347754",
+    "record": {
+      "video_sha256": "85f7503219d5c4388e5a9bfd0345370d9142696438dcc659e65054cbf4c7a96b",
+      "date": "2026-12-29",
+      "kind": "macro",
+      "story": "Is a 10% flat loan really 10%?",
+      "topic": "Is a 10% flat loan really 10%?",
+      "made_on": "2026-12-25"
+    },
+    "cloud_id": "intel-invest/2026-12-29-1798532579",
+    "cover_id": "intel-invest/2026-12-29-1798532579-cover"
+  },
   "youtube": [],
   "youtube_pending": null
 }
