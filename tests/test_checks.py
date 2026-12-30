@@ -434,6 +434,24 @@ class Question(unittest.TestCase):
         self.d['caption'] += ' The rate this month is the same.'; self.assertIn('"this month" ties a spare', self.found())
         self.facts[2]['dated'] = True; self.assertIn("can't rest on a fact that goes out of date", self.found())
 
+    def test_formats_take_turns(self):
+        self.d['format'] = 'versus'; found = lambda before=None: ' '.join(reel.format_problems(self.d, before))
+        self.assertEqual(found(), ''); self.assertEqual(found({'format': 'how', 'first': 'chain'}), ''); self.assertEqual(found({'format': None, 'first': None}), '')
+        self.assertIn('same format ("versus")', found({'format': 'versus', 'first': 'number'})); self.assertIn('same first picture ("bars")', found({'format': 'number', 'first': 'bars'}))
+        self.assertEqual(reel.shape_of(reel.finish(self.d, self.facts, self.data)), {'format': 'versus', 'first': 'bars'})
+        self.d['format'] = 'how'; self.assertIn('must be "chain"', found()); self.d['format'] = 'poem'; self.assertIn('must be one of', found())
+
+    def test_the_reel_before_is_the_last_one_waiting_or_posted(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as f:
+            state, plan = Path(f) / 'state.json', Path(f) / 'approved.json'
+            with mock.patch.object(reel, 'STATE', state), mock.patch.object(turns, 'PLAN', plan):
+                self.assertIsNone(reel.shape_before())
+                state.write_text(json.dumps({'published': [{'video_sha256': 'a', 'shape': {'format': 'how'}}]})); self.assertEqual(reel.shape_before(), {'format': 'how'})
+                plan.write_text(json.dumps({'reels': [{'sha256': 'a'}, {'sha256': 'b', 'shape': {'format': 'myth'}}], 'spares': [{'sha256': 'c', 'shape': {'format': 'number'}}]})); self.assertEqual(reel.shape_before(), {'format': 'myth'})
+                plan.write_text(json.dumps({'reels': [{'sha256': 'a'}]})); self.assertEqual(reel.shape_before(), {'format': 'how'})
+
     def test_words_that_tie_a_text_to_a_day(self):
         when = D(2027, 1, 4)
         for x in ('Rates are at 5% now', 'the latest figure', 'over the last three months', 'Currently banks charge', 'As of 2027', 'in 2026 it was 8%'): self.assertTrue(rules.tied(x, when), x)

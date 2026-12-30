@@ -35,6 +35,17 @@ A question Reel answers one everyday money question in 20 to 30 seconds, and its
 - `"sum": {"loan": 100000, "rate": 10, "years": 3}`, a loan worked out by `sums.py` at a flat and at a reducing rate. It gives the facts `sum_flat`, `sum_reducing`, `sum_true` and `sum_extra`.
 - `"charts": true`, for the trend charts and their facts (`fed`, `rupee`, `rupee_close` and so on). A scene then shows `{"type": "trend", "trend": "rupee"}`.
 
+Its `format` says how it runs, and one of its first two pictures is the format's own:
+
+| format | what it shows | picture |
+| --- | --- | --- |
+| how | how something works, one step after another | chain |
+| myth | what many people believe, then what the source says | points |
+| versus | two things side by side, or before and after | bars |
+| number | one figure, and what it means at home | number |
+
+Formats take turns: a script is refused when the Reel before it (the last one waiting in `approved.json`, or else the last one posted) has the same format or the same first picture. So give each entry in `approved.json` its `"shape": {"format": "how", "first": "chain"}`. Spares don't take part.
+
 Give each fact a `ref`, a short name, and list facts in a scene by that name. Add `"dated": true` to a fact that goes out of date in days. A page that shows no date of its own is marked with the day it was read.
 
 ## Spare Reels
