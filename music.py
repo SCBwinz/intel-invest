@@ -7,17 +7,17 @@ https://developers.facebook.com/docs/instagram-platform/content-publishing/audio
 """
 import datetime as dt, json, os, re, shutil, subprocess, tempfile, unicodedata
 
-RECENT = 20      # the songs of this many last Reels are not used again
+RECENT = 12      # the songs of this many last Reels are not used again
 VOLUME = 30      # of 100; the voice stays at 100, as the owner chose for AI Lingo
-SEARCHES = 6     # per Reel, so that the pick stays quick
-# Calm styles that suit a market news voice. Songs come from searches, not from the trending list: for an Indian account that list is
-# mostly regional music, and only songs without singing are used, because words under the voice make it hard to follow.
-STYLES = ['lofi instrumental', 'ambient instrumental', 'soft piano instrumental', 'chill electronic instrumental', 'downtempo instrumental',
-          'corporate background instrumental', 'chillhop instrumental', 'calm acoustic instrumental', 'cinematic ambient instrumental',
-          'soft synth instrumental', 'minimal deep house instrumental', 'jazz lounge instrumental']
+# Calm styles that suit a market news voice, the calmest first. Songs come from searches, not from the trending list, because for an
+# Indian account that list is mostly regional music. Instagram offered this account about sixteen fitting songs when these were tried
+# on 30 December 2026.
+CALM = ['soft piano instrumental', 'ambient instrumental', 'calm acoustic instrumental', 'cinematic ambient instrumental',
+        'lofi instrumental', 'corporate background instrumental']
+MORE = ['chill electronic instrumental', 'soft synth instrumental', 'jazz lounge instrumental', 'chillhop instrumental']
 
 REGIONAL = re.compile(r'\b(hindi|punjabi|bollywood|bhojpuri|haryanvi|tamil|telugu|kannada|malayalam|marathi|bengali|gujarati|rajasthani|'
-                      r'desi|garba|bhangra|sitar|tabla|raga?|from\s+["“])', re.I)
+                      r'desi|garba|bhangra|sitar|tabla|raa?ga?|from\s+["“])', re.I)
 # The song's name shows on the Reel. A title about money or trading would read like a message from this channel, and holiday, prayer and
 # explicit titles don't belong on market news.
 UNFIT = re.compile(r'\b(buy|sell|rich|cash|money|dollars?|gold|stocks?|trad(?:e|er|ing)|invest\w*|profits?|crash|bitcoin|crypto|casino|bets?|gambl\w*|'
@@ -45,7 +45,9 @@ def fits(track):
     return latin and not (REGIONAL.search(said) or UNFIT.search(said) or SINGING.search(said)) and not (isinstance(length, (int, float)) and length < 40000)
 
 
-def instrumental(track): return bool(re.search(r'instrumental|no vocals?\b|\bbeats?\b|lo-?fi|ambient|piano|background', str(track.get('title') or ''), re.I))
+def instrumental(track):
+    """Only a title that says so is known to have no singing. Words under the voice would make it hard to follow."""
+    return bool(re.search(r'\binstrumental\b|\bno vocals?\b|\bpiano\b', str(track.get('title') or ''), re.I))
 
 
 def loudness(url):
@@ -75,12 +77,12 @@ def late(levels): return levels is not None and (levels[0] < -45 or levels[0] < 
 
 
 def searches():
-    """The styles in a different order for each half day, or the owner's own search (MUSIC_QUERY)."""
+    """The calm styles, starting from another one each half day, then the livelier ones; or the owner's own search (MUSIC_QUERY)."""
     own = clean(os.getenv('MUSIC_QUERY'), 60)
     if own: return [own]
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30)))
-    turn = (now.toordinal() * 5 + (now.hour >= 16)) % len(STYLES)
-    return (STYLES[turn:] + STYLES[:turn])[:SEARCHES]
+    turn = (now.toordinal() + 3 * (now.hour >= 16)) % len(CALM)
+    return CALM[turn:] + CALM[:turn] + MORE
 
 
 def pick(graph, token, account, published, hear=loudness, log=print):
@@ -99,10 +101,9 @@ def pick(graph, token, account, published, hear=loudness, log=print):
             song = str(t.get('audio_id') or t.get('id') or '')
             if not re.fullmatch(r'\d{5,30}', song) or song in used or song in seen: continue
             seen.add(song)
-            if not fits(t): unfit += 1; continue
+            if not (fits(t) and instrumental(t)): unfit += 1; continue
             found.append((song, t))
     if not found: return {'none': f'the song search was refused ({refused[0]})' if len(refused) == len(asked) else f'no song fits ({unfit} left out)'}
-    found.sort(key=lambda x: not instrumental(x[1]))   # songs that say they have no singing come first
     for song, t in found[:10]:
         if late(hear(t.get('download_url'))): quiet += 1; continue
         log(f'Songs left out: {unfit} that don\'t fit, {quiet} with a silent start')
