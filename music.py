@@ -7,7 +7,7 @@ https://developers.facebook.com/docs/instagram-platform/content-publishing/audio
 """
 import datetime as dt, json, os, re, shutil, subprocess, tempfile, unicodedata
 
-RECENT = 12      # the songs of this many last Reels are not used again
+RECENT = 10      # the songs of this many last Reels are not used again
 VOLUME = 30      # of 100; the voice stays at 100, as the owner chose for AI Lingo
 # Calm styles that suit a market news voice, the calmest first. Songs come from searches, not from the trending list, because for an
 # Indian account that list is mostly regional music.
@@ -89,24 +89,29 @@ def searches():
     return CALM[turn:] + CALM[:turn] + MORE
 
 
+def search(graph, token, account, words):
+    """The songs Instagram offers this account for these words. It adds nothing to anything."""
+    data = graph('GET', 'ig_audio', token, {'audio_type': 'music', 'user_id': account, 'search_query': words})
+    rows = (data.get('audio') or data.get('data') or []) if isinstance(data, dict) else []
+    return [t for t in rows if isinstance(t, dict)] if isinstance(rows, list) else []
+
+
 def pick(graph, token, account, published, hear=listen, log=print):
     """{'audio_id', 'title', 'artist'} for a song not used lately, or {'none': why}. graph is reel.graph."""
     if os.getenv('IG_MUSIC', 'on').strip().lower() in ('off', 'false', 'no', '0'): return {'none': 'music is switched off (IG_MUSIC)'}
     used = {str((p.get('music') or {}).get('audio_id')) for p in published[-RECENT:]}
     seen, refused, unfit, loud, heard = set(), [], 0, 0, 0
     asked = searches()
-    for search in asked:
-        try: data = graph('GET', 'ig_audio', token, {'audio_type': 'music', 'user_id': account, 'search_query': search})
+    for words in asked:
+        try: rows = search(graph, token, account, words)
         except (RuntimeError, ValueError) as e: refused.append(clean(e, 90)); continue
-        rows = (data.get('audio') or data.get('data') or []) if isinstance(data, dict) else []
-        rows = [t for t in rows if isinstance(t, dict)] if isinstance(rows, list) else []
-        log(f'Songs for {search}: {len(rows)}, such as ' + '; '.join(clean(t.get('title'), 40) + ' by ' + clean(t.get('display_artist'), 25) for t in rows[:3]))
+        log(f'Songs for {words}: {len(rows)}, such as ' + '; '.join(clean(t.get('title'), 40) + ' by ' + clean(t.get('display_artist'), 25) for t in rows[:3]))
         for t in rows:
             song = str(t.get('audio_id') or t.get('id') or '')
             if not re.fullmatch(r'\d{5,30}', song) or song in used or song in seen: continue
             seen.add(song)
             if not fits(t): unfit += 1; continue
-            if heard >= 25: continue
+            if heard >= 40: continue
             heard += 1
             if not soft(t, hear(t.get('download_url'))): loud += 1; continue
             log(f"Songs left out: {unfit} that don't fit, {loud} too lively, too quiet or perhaps sung")
