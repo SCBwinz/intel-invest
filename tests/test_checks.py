@@ -228,8 +228,11 @@ class Song(unittest.TestCase):
     def test_the_pick(self):
         self.assertEqual(self.chosen([self.A, self.B])['audio_id'], '1' * 9)
         self.assertEqual(self.chosen([self.A, self.B], [{'music': {'audio_id': '1' * 9}}])['audio_id'], '2' * 9)       # no repeats
-        self.assertIn('none', self.chosen([{**self.A, 'title': 'Feeling Good'}]))                                        # it may be sung
-        self.assertEqual(self.chosen([{**self.A, 'download_url': 'quiet'}, self.B], hear=lambda u: (-90., -20.) if u else None)['audio_id'], '2' * 9)
+        self.assertIn('none', self.chosen([{**self.A, 'title': 'Feeling Good'}]))                                        # not heard, so it may be sung
+        calm = {'start': -25., 'whole': -19., 'beat': .2}
+        self.assertEqual(self.chosen([{**self.A, 'title': 'Soft Murmurs'}], hear=lambda u: calm)['title'], 'Soft Murmurs')
+        for x in ({'beat': 1.3}, {'whole': -30.}, {'start': -50.}, {'start': -36.}):
+            self.assertEqual(self.chosen([{**self.A, 'download_url': 'x'}, self.B], hear=lambda u: {**calm, **x} if u else calm)['audio_id'], '2' * 9, x)
         def refuse(*a): raise RuntimeError('HTTP 400 from graph.facebook.com')
         self.assertIn('refused', music.pick(refuse, 't', '1', [], log=lambda x: None)['none'])
         self.assertEqual(json.loads(music.configuration({'audio_id': '7'})), {'audio_id': '7', 'audio_volume': 30, 'video_volume': 100})

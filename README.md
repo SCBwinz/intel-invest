@@ -39,7 +39,7 @@ Give each fact a `ref`, a short name, and list facts in a scene by that name. Ad
 
 ## The song under the voice
 
-A draft holds the voice alone. When it is posted, Instagram adds a soft international instrumental under it at 30 of 100, with the voice at 100, and names the song on the Reel (`music.py`, from AI Lingo). So a draft is heard without its song, and YouTube never gets one. Only songs whose title says they have no singing are used, never a regional one, never one of the last twelve, and none whose title is about money, trading, a holiday or prayer. If no song is found or Instagram refuses it, the Reel goes up once without one. A video that still has the quiet tune of older drafts (its `script.json` lacks `"tune": false`) gets no song, so that two never play together.
+A draft holds the voice alone. When it is posted, Instagram adds a soft international instrumental under it at 30 of 100, with the voice at 100, and names the song on the Reel (`music.py`, from AI Lingo). So a draft is heard without its song, and YouTube never gets one. Each song's own preview is listened to first, and only calm ones without a strong beat are used; never a regional one, never one of the last twelve, and none whose title is about money, trading, a holiday or prayer. If no song is found or Instagram refuses it, the Reel goes up once without one. A video that still has the quiet tune of older drafts (its `script.json` lacks `"tune": false`) gets no song, so that two never play together.
 
 Repository variables, all optional: `MUSIC_VOLUME` (0 to 100), `MUSIC_QUERY` (your own search in place of the listed styles) and `IG_MUSIC` (`off` posts without songs).
 
