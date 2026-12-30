@@ -55,6 +55,16 @@ FORECASTER = re.compile(r"\bofficials\b|\bforecasters\b|\bRBI(?:'s)? survey\b|\b
 ASSET = re.compile(r'\b(?:shares|stocks?|equit\w+|gold|silver|bonds?|bitcoin|index|markets?|property)\b', re.I)
 
 
+TIED = re.compile(r'\b(?:now|nowadays|today|tonight|yesterday|tomorrow|current(?:ly)?|latest|recent(?:ly)?|at present|at the moment|these days|so far|as of|upcoming|'
+                  r'(?:this|last|past|next|coming|previous) (?:few |two |three )?(?:days?|weeks?|months?|quarters?|years?|season))\b', re.I)
+
+
+def tied(text, today):
+    """The words that tie a text to the day it was made: "today", "this month", or a year that is not at least two years old. A spare
+    Reel may wait for weeks, so it can't hold any."""
+    return [hit.group(0) for hit in TIED.finditer(str(text))] + [y for y in re.findall(r'\b20\d\d\b', str(text)) if int(y) >= today.year - 1]
+
+
 def sentences(text):
     return [x for x in re.split(r'(?<=[.!?;])\s+', str(text)) if x.strip()]
 

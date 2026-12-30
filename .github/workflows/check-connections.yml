@@ -262,7 +262,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           python-version: '3.12'
-      - name: Check the AI models, the spare AI, when the Instagram key ends, and the song search
+      - name: Check the AI models, the spare AI and the song search
         if: ${{ !cancelled() }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

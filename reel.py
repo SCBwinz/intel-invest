@@ -32,6 +32,7 @@ TODAY = news.today().isoformat()
 STARTED, WRITING_MINUTES = time.time(), 18  # past this, no new story or rewrite is started, so a run always ends in time
 MAX_AGE_DAYS = 4  # market news dates quickly: an older draft is not posted
 LASTING_DAYS = 14  # a question that rests on no daily figure keeps longer
+SPARE_DAYS = 45    # a spare explains how something works and holds nothing that is only true for now
 
 
 class DraftError(RuntimeError):
@@ -619,6 +620,9 @@ def problems(d, facts, data=None):
     everything = [('caption', d['caption_hook'] + '. ' + d['caption'] + '. ' + d['story'])] + \
         [(f'scene {n}', '. '.join([s['heading'], s['body'], s['narration']] + (visual_strings(s['visual']) if isinstance(s.get('visual'), dict) and s['visual'].get('type') != 'line' else [])))
          for n, s in enumerate(scenes, 1)]
+    if (data or {}).get('spare'):
+        out += [f'a spare can\'t rest on a fact that goes out of date: "{one_line(by_id[i]["claim"], 60)}"' for i in sorted(used) if any(by_id[i].get(k) for k in ('series', 'flow', 'trend', 'forecast', 'dated'))]
+        out += [f'{where}: "{word}" ties a spare to one day' for where, text in everything for word in rules.tied(text, news.today())]
     for where, text in everything:
         out += [f'{where}: say "{plain}", not "{hit.group(0)}"' for name, plain in OFFICIAL if (hit := name.search(text))]
         out += [f'{where} {why}' for why in rules.broken(text, BRAND, forecast=bool(wanted) or any(by_id[i].get('forecast') for i in used))]
@@ -642,9 +646,13 @@ def shown_facts(facts):
     return [{k: f[k] for k in ('id', 'claim', 'quote', 'publisher', 'date', 'fresh', 'series', 'flow', 'needs_second', 'trend', 'forecast', 'background', 'sum') if k in f} for f in facts]
 
 
-def verdict(facts, d):
+LASTS = f"""This Reel is a SPARE: it may go out on any day in the next {SPARE_DAYS} days. So also raise an issue for every line that could stop being true in that time, or that a viewer would take as today's figure: a rate, price, tax, limit, rule, ranking or office holder as it stands at the moment. How something works, history with its year, and a worked example with round figures are fine.
+"""
+
+
+def verdict(facts, d, spare=False):
     try:
-        check = ask_json(CHECK + json.dumps({'script': {k: d[k] for k in ('story', 'caption_hook', 'caption', 'scenes')},
+        check = ask_json(CHECK + (LASTS if spare else '') + json.dumps({'script': {k: d[k] for k in ('story', 'caption_hook', 'caption', 'scenes')},
                                              'facts': shown_facts(facts)}, ensure_ascii=False), 'checker')
     except ValueError:
         return False, []
@@ -690,7 +698,7 @@ def write(facts, data_, draft=None, changes=''):
     for turn in range(1, 7):
         found = problems(complete(fill(d, data_), facts), facts, data_)
         if not found:
-            passed, issues = verdict(facts, d)
+            passed, issues = verdict(facts, d, bool(data_.get('spare')))
             if passed:
                 print(f'  Independent check passed on round {turn}.')
                 return d
@@ -755,7 +763,8 @@ def finish(d, facts, data):
                       + ('\n\n' + rules.FORECAST_NOTE + ' ' + rules.USUAL_NOTE if whole(data) else '\n\n' + rules.FORECAST_NOTE if any(f.get('forecast') for f in used) else '') + '\n\n' + rules.DISCLAIMER + '\n\n' + hashtags())
     if data.get('edition') == 'question':
         daily = any(f.get('series') or f.get('flow') or f.get('trend') or f.get('dated') for f in used)
-        out.update(edition='question', good_days=MAX_AGE_DAYS if daily else LASTING_DAYS)
+        out.update(edition='question', good_days=MAX_AGE_DAYS if daily else SPARE_DAYS if data.get('spare') else LASTING_DAYS)
+        if data.get('spare'): out['spare'] = True
     if len(out['caption']) > 2150: raise DraftError('the caption is too long for Instagram')
     return out
 
@@ -803,10 +812,10 @@ def exact_edits(draft, text):
     return draft
 
 
-def second_model(facts, draft):
+def second_model(facts, draft, spare=False):
     """(problems, whether the second model read it). On a day without free requests only the code checks count, and the draft says so."""
     try:
-        passed, issues = verdict(facts, draft)
+        passed, issues = verdict(facts, draft, spare)
         return ([] if passed else issues or ['the second model did not pass it and gave no reason']), True
     except LimitReached:
         print('::warning::The second model has no free requests left today, so only the code checks ran. Read the script against sources.md.')
@@ -823,7 +832,7 @@ def revise(old, changes='', edits=''):
     if edits:
         draft = complete(exact_edits(draft, edits), facts)
         found = problems(draft, facts, data)
-        if not found: found, checked = second_model(facts, draft)
+        if not found: found, checked = second_model(facts, draft, bool(data.get('spare')))
         for x in found: print(f'::warning::Edit not used: {one_line(x, 220)}')
         if found: raise NoNews('the edits did not pass the checks')
     else:
@@ -842,6 +851,7 @@ def given(brought):
     then the same checks run. A source is a publisher from channel.yml with a url, or a publisher from money.py with its series."""
     if brought.get('edition') == 'trends': return given_trends(brought)
     asks = brought.get('edition') == 'question'
+    if brought.get('spare') and not asks: raise RuntimeError('Only a question Reel can be a spare: news goes out of date.')
     ready, figures_, table = money.pages()
     domains, sources = {p['name']: p for p in CHANNEL['publishers']}, []
     for s in brought.get('sources', []):
@@ -864,9 +874,10 @@ def given(brought):
     for x in draft['scenes']: x['narration'] = rules.unspoken(x.get('narration', ''))
     if asks: draft, facts, data = question_facts(brought, draft, facts, data, ready, figures_, table)
     found, checked = problems(draft, facts, data), True
-    if not found: found, checked = second_model(facts, draft)
+    if not found: found, checked = second_model(facts, draft, bool(data.get('spare')))
     for x in found: print(f'::warning::Script not used: {one_line(x, 220)}')
     if found: raise NoNews('the script brought here did not pass the checks')
+    if data.get('spare') and not checked: raise NoNews('the second model could not read this spare today, and a spare can wait for another day')
     d = finish(draft, facts, data); d['second_check'] = checked
     for s in d['scenes']: print('  ', one_line(s['narration'], 260))
     return d
@@ -877,6 +888,7 @@ def question_facts(brought, draft, facts, data, ready, figures_, table):
     by "ref": a fact's own "ref", or the number of its place in the list."""
     names = [f.get('ref') or str(n) for n, f in enumerate(brought.get('facts', []), 1)]
     facts = [{**f, 'ref': r, **({'dated': True} if b.get('dated') else {})} for f, r, b in zip(facts, names, brought.get('facts', []))]
+    if brought.get('spare'): data['spare'] = True
     if brought.get('sum'): facts += sums.facts(brought['sum'], news.today())
     if brought.get('charts'):
         charts, more = trends.gather(figures_, table, next((p for p in ready if p['publisher'] == 'Agency calendars'), None))
@@ -902,7 +914,7 @@ def given_trends(brought):
         except DraftError as e: raise NoNews(one_line(e, 100)) from None
     draft = fill({**{k: brought[k] for k in ('story', 'caption_hook', 'caption')}, 'scenes': [{**s, 'narration': rules.unspoken(s['narration']), 'facts': number(s['facts'])} for s in brought['scenes']]}, data)
     found, checked = problems(draft, facts, data), True
-    if not found: found, checked = second_model(facts, draft)
+    if not found: found, checked = second_model(facts, draft, bool(data.get('spare')))
     for x in found: print(f'::warning::Script not used: {one_line(x, 220)}')
     if found: raise NoNews('the script brought here did not pass the checks')
     d = finish(draft, facts, data); d['second_check'] = checked
@@ -1066,6 +1078,13 @@ def record_of(d, video):
             'story': d['story'], 'topic': d['topic'], 'made_on': d['made_on']}
 
 
+def in_time(d):
+    """Stops a draft that is too old to post."""
+    age = (news.today() - dt.date.fromisoformat(d['made_on'])).days
+    lasts = min(SPARE_DAYS if d.get('spare') is True else LASTING_DAYS, int(d.get('good_days') or MAX_AGE_DAYS)) if d.get('edition') == 'question' else MAX_AGE_DAYS
+    if not 0 <= age <= lasts: raise RuntimeError(f'This draft is {age} days old and its facts may have changed. Run Make Reel again.')
+
+
 def reviewed():
     if os.getenv('ENABLE_PUBLISH') != 'true':
         raise RuntimeError('Publishing is off (repository variable ENABLE_PUBLISH).')
@@ -1075,10 +1094,7 @@ def reviewed():
     want = os.getenv('APPROVED_SHA256', '').strip().lower()
     if want and hashlib.sha256((OUT / 'reel.mp4').read_bytes()).hexdigest() != want:
         raise RuntimeError('This is not the video that was approved, so nothing was posted.')
-    age = (news.today() - dt.date.fromisoformat(d['made_on'])).days
-    lasts = min(LASTING_DAYS, int(d.get('good_days') or MAX_AGE_DAYS)) if d.get('edition') == 'question' else MAX_AGE_DAYS
-    if not 0 <= age <= lasts:
-        raise RuntimeError(f'This draft is {age} days old and its facts may have changed. Run Make Reel again.')
+    in_time(d)
     given = os.getenv('POST_HASHTAGS', '').strip()
     if given:
         line = tag_line(given)
@@ -1141,7 +1157,7 @@ def publish_instagram(state, d, video):
     try: graph('GET', ig, t, {'fields': 'username'})   # before anything is uploaded: is Meta answering this app at all?
     except RuntimeError as e:
         raise RuntimeError(f'Meta refused even to show the account ({one_line(e, 90)}), so nothing was uploaded or posted. If other channels are refused too, Meta is blocking the app: look for its notice in the app dashboard.') from None
-    if agreed: turns.room(graph('GET', ig + '/media', t, {'fields': 'id,timestamp,caption', 'limit': 25}).get('data', []), d['caption'], state, agreed, dt.datetime.now(dt.timezone.utc))
+    if agreed: turns.room(graph('GET', ig + '/media', t, {'fields': 'id,timestamp,caption', 'limit': 60}).get('data', []), d['caption'], state, agreed, dt.datetime.now(dt.timezone.utc))
     pid = 'intel-invest/' + TODAY + '-' + str(int(time.time()))
     with video.open('rb') as f:
         upload = cloud('upload', {'public_id': pid, 'overwrite': 'false'}, files={'file': (video.name, f, 'video/mp4')})
