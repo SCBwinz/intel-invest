@@ -1,5 +1,5 @@
 {
-  "yes": "The channel's owner said yes on 28 December 2026, 8:15 PM India time, to these four exact videos, in place of the versions with a spoken disclaimer; up to two a day. On 30 December, 2:38 PM, they said yes to the new-source versions of 51921266052 and 52256793027, which are the ones listed",
+  "yes": "The channel's owner said yes on 28 December 2026, 8:15 PM India time, to these four exact videos, in place of the versions with a spoken disclaimer; up to two a day. On 30 December, 2:38 PM, they said yes to the new-source versions of 51921266052 and 52256793027, which are the ones listed. On 30 December, 8:42 PM, they said yes to 52711893081 (home loan EMI, without the quiet tune) for the evening of 31 December",
   "since": "2026-12-28T13:35:00+00:00",
   "a_day": 2,
   "hours_apart": 3,
@@ -7,6 +7,7 @@
     {"run_id": "52081877362", "sha256": "c39aa46cc5a6489db20e0326f7233723c382d19061636b3bf5e52c5a53f3b41d", "not_before": "2026-12-28T20:15:00+05:30", "last_day": "2026-12-31"},
     {"run_id": "51754480521", "sha256": "85f7503219d5c4388e5a9bfd0345370d9142696438dcc659e65054cbf4c7a96b", "not_before": "2026-12-29T13:00:00+05:30", "last_day": "2027-01-08"},
     {"run_id": "51921266052", "sha256": "1cb2e57461e44b59ff673f19cfd127e0c4db3903ea5f1685aec2fb49f6e980a9", "not_before": "2026-12-30T14:30:00+05:30", "last_day": "2027-01-09"},
-    {"run_id": "52256793027", "sha256": "1de77aaf8cff9f3ddcbbee3ca1b7ce9cd11df31252368481a34f98ecf382e1dd", "not_before": "2026-12-30T20:00:00+05:30", "last_day": "2027-01-11"}
+    {"run_id": "52256793027", "sha256": "1de77aaf8cff9f3ddcbbee3ca1b7ce9cd11df31252368481a34f98ecf382e1dd", "not_before": "2026-12-30T20:00:00+05:30", "last_day": "2027-01-11"},
+    {"run_id": "52711893081", "sha256": "a5e73aa019e56d18708088a140602c7f706e0eb33b840c8c2bed661ff4aa456b", "not_before": "2026-12-31T19:30:00+05:30", "last_day": "2027-01-13"}
   ]
 }

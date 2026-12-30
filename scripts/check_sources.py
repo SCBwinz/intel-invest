@@ -1,17 +1,36 @@
-"""Try branch only: runs the finished song picker as posting would, and prints its choices. Posts and saves nothing."""
-import sys, json, os, time
+"""Writes output/source-check.md: which feeds, official figures and pages can be read today. For the "Check sources" workflow."""
+import json
+import os
+import sys
 from pathlib import Path
+
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import reel, music
-t, a = os.environ['IG_ACCESS_TOKEN'], os.environ['IG_USER_ID']
-say = lambda x: print('::notice::' + reel.one_line(x, 900))
-done, kept, start = [], {}, time.time()
-def hear(url):
-    if url not in kept: kept[url] = music.listen(url)
-    return kept[url]
-first = music.pick(reel.graph, t, a, [], log=lambda x: None); took = time.time() - start
-for n in range(14):      # as if fourteen Reels were posted one after another
-    song = music.pick(reel.graph, t, a, done, hear=hear, log=lambda x: None); done.append({'music': song})
-say(f'first pick took {took:.0f} s: {json.dumps(first, ensure_ascii=False)}; sent as {music.configuration(first)}; heard {sum(v is not None for v in kept.values())} of {len(kept)}')
-say('in a row: ' + '; '.join(x['music'].get('title') + ' by ' + x['music']['artist'] if 'title' in x['music'] else x['music']['none'] for x in done))
-raise SystemExit(1)   # stop here, so that no report is saved
+import money, news, trends
+
+channel = yaml.safe_load(Path('channel.yml').read_text(encoding='utf-8'))
+log = []
+pages, _, _ = money.pages(log=log.append)
+lines = ['## Official figures and Money Flow', ''] + [f'- {x}' for x in log] + ['']
+for p in pages: lines += [f'**{p["publisher"]}** ({p["at"]:%d %b %Y}): {p["text"][:900]}', '']
+lines += ['## Lines kept in trends.yml', '']
+for b in trends.KEPT.get('background', []) + trends.KEPT.get('foreign_investors', []):
+    try:
+        text = news.open_page({'url': b['url'], 'publisher': b['publisher'], 'domain': b['domain'], 'official': True, 'title': '', 'at': None})['text']
+        lines.append(f'- {b.get("key") or b["month"]}, {b["publisher"]}: ' + ('found on its page' if news.quoted(b['quote'], text) else 'NOT on its page any more'))
+    except news.Closed as e: lines.append(f'- {b.get("key") or b["month"]}, {b["publisher"]}: {e}')
+lines.append('')
+event = os.getenv('GITHUB_EVENT_PATH')
+wanted = ((json.loads(Path(event).read_text()).get('inputs') or {}).get('pages') or '').split() if event else sys.argv[1:]
+for url in wanted[:20]:
+    pub = next((p for p in channel['publishers'] if news.on_domain(url, p['domain'])), None)
+    if not pub: lines.append(f'- {url}: not a publisher in channel.yml'); continue
+    try:
+        page = news.open_page({'url': url, 'publisher': pub['name'], 'domain': pub['domain'], 'official': bool(pub.get('official')), 'title': '', 'at': None})
+        lines += [f'### {pub["name"]}, {page["at"]:%d %b %Y}' if page['at'] else f'### {pub["name"]}, no date', url, '', page['text'][:3500], '']
+    except news.Closed as e:
+        lines.append(f'- {url}: {e}')
+Path('output').mkdir(exist_ok=True)
+Path('output/source-check.md').write_text(news.report(channel) + '\n' + '\n'.join(lines) + '\n')
+print('Report written.')

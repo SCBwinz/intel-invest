@@ -60,6 +60,9 @@ jobs:
       ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
       YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
       IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+      MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
+      MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
+      IG_MUSIC: ${{ vars.IG_MUSIC }}
       POST_HASHTAGS: ${{ inputs.hashtags }}
       APPROVED_SHA256: ${{ inputs.sha256 }}
     steps:
@@ -80,6 +83,11 @@ jobs:
           for f in reel.mp4 cover.jpg caption.txt script.json; do git show "FETCH_HEAD:approved/$RUN_ID/$f" > "output/$f" || { echo "::error::$f is missing from the approved folder."; exit 1; }; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Get the tool that listens to a song before it is picked
+        if: ${{ vars.IG_MUSIC != 'off' }}
+        continue-on-error: true   # without it, only songs that say they have no singing are used
+        timeout-minutes: 4
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg > /dev/null
       - name: Post to Instagram
         id: instagram
         env:
