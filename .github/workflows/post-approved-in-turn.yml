@@ -2,9 +2,11 @@ name: Post approved Reels in turn
 
 # Posts the exact videos listed in approved.json, which the channel's owner has watched and said yes to: each one once, not before
 # its time, at most two a day and three hours apart. Each run posts at most one. If anything is off it puts posting on hold (see
-# turns.py) until someone has looked. Its timed runs ended on 30 December 2026, when the four week 1 Reels were up, so now it is
-# started by hand; timed runs come back only with the owner's yes to them.
+# turns.py) until someone has looked. It looks by itself only on the evening of 31 December, for the one Reel that the owner said yes
+# to for that evening. Timed runs come back only with their yes; otherwise it is started by hand.
 on:
+  schedule:
+    - cron: '7,37 14-17 31 12 *'   # 7:37 PM to 11:07 PM India time, 31 December
   workflow_dispatch:
     inputs:
       check:
