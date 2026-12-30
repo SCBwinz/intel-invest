@@ -149,8 +149,9 @@ def spare_models():
 
 
 def openrouter(prompt, role):
-    """A spare for days when Gemini's free requests are used up: runs only where an OPENROUTER_API_KEY secret is set. The checker
-    asks a different model from the writer."""
+    """A second AI for when Gemini's free requests are used up or it stays busy: runs only where an OPENROUTER_API_KEY secret is set.
+    The checker asks a different model from the writer."""
+    if role == 'sorter' or not os.getenv('OPENROUTER_API_KEY'): return None
     models = spare_models()
     if role == 'checker': models = models[::-1]
     for model in models:
@@ -183,8 +184,9 @@ def ask_json(prompt, role='writer'):
             reply = json.loads(''.join(p['text'] for p in parts if 'text' in p and not p.get('thought')))
             return reply[0] if isinstance(reply, list) and len(reply) == 1 else reply
         if all(m.strip() in SPENT for m in MODELS[role].split(',')):
-            if role != 'sorter' and os.getenv('OPENROUTER_API_KEY') and (reply := openrouter(prompt, role)): return reply
+            if reply := openrouter(prompt, role): return reply
             raise LimitReached("Gemini's free daily limit is used up. It starts again at midnight Pacific time, early afternoon in India.")
+    if reply := openrouter(prompt, role): return reply
     raise RuntimeError('Gemini stayed busy; nothing was made. Last answer: ' + one_line(trouble, 120))
 
 

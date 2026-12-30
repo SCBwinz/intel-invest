@@ -26,7 +26,7 @@ Pick **trends** under **edition** in Make Reel. It draws the Federal Reserve's r
 
 `trends.yml` needs a hand on two occasions: when a month ends (the new monthly total for foreign investors, with a news report to quote) and when the RBI publishes its survey, every two months. Out-of-date entries are left out of the video, not shown as new.
 
-When Gemini's free requests are used up, the secret `OPENROUTER_API_KEY` (optional) lets OpenRouter's free models write and check instead.
+When Gemini's free requests are used up, or it stays busy, the secret `OPENROUTER_API_KEY` (optional) lets OpenRouter's free models write and check instead. The voice is still Gemini's.
 
 ## Question Reels
 

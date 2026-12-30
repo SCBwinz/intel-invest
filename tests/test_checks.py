@@ -290,6 +290,28 @@ class Checker(unittest.TestCase):
         self.assertNotIn('SPARE', asked[0]); self.assertIn('SPARE', asked[1])
 
 
+class SecondAI(unittest.TestCase):
+    """OpenRouter steps in when Gemini has no free requests left or stays busy, and only with a key."""
+
+    def ask(self, trouble, key, role='writer'):
+        import contextlib, io, os
+        from unittest import mock
+        def refuse(model, body): raise RuntimeError(trouble)
+        class Reply:
+            def json(self): return {'choices': [{'message': {'content': 'Here it is: {"a": 1}'}}]}
+        asked = []
+        with mock.patch.object(reel, 'gemini', refuse), mock.patch.object(reel, 'SPENT', set()), mock.patch.object(reel.time, 'sleep', lambda s: None), contextlib.redirect_stdout(io.StringIO()), \
+             mock.patch.object(reel, 'safe_request', lambda method, url, **k: asked.append(k['json']['model']) or Reply()), mock.patch.dict(os.environ, {'OPENROUTER_API_KEY': key, 'OPENROUTER_MODELS': 'a/b:free,c/d:free'}):
+            return reel.ask_json('x', role), asked
+
+    def test_it_steps_in(self):
+        spent, busy = 'HTTP 429 from x; code 429; limit GenerateRequestsPerDayPerProject', 'HTTP 503 from x; code 503'
+        self.assertEqual(self.ask(spent, 'k'), ({'a': 1}, ['a/b:free'])); self.assertEqual(self.ask(busy, 'k', 'checker'), ({'a': 1}, ['c/d:free']))   # another model reads what the first one wrote
+        with self.assertRaises(reel.LimitReached): self.ask(spent, '')
+        with self.assertRaisesRegex(RuntimeError, 'stayed busy'): self.ask(busy, '')
+        with self.assertRaises(reel.LimitReached): self.ask(spent, 'k', 'sorter')
+
+
 class Keys(unittest.TestCase):
     """The weekly check fails when something needs a person, and only warns when a way round is left."""
 
