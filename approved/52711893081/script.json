@@ -1,0 +1,1615 @@
+{
+  "story": "When a rate rise reaches your home loan EMI",
+  "caption_hook": "The Reserve Bank raised its rate. When does your EMI change?",
+  "scenes": [
+    {
+      "heading": "When does your EMI change?",
+      "body": "The repo rate, before and after 4 December",
+      "narration": "When does your EMI change after a rate rise? In December, the Reserve Bank went from 5.5% to 6%.",
+      "facts": [
+        1
+      ],
+      "visual": {
+        "type": "bars",
+        "unit": "%",
+        "bars": [
+          {
+            "label": "Before",
+            "value": 5.5
+          },
+          {
+            "label": "Since 4 December",
+            "value": 6
+          }
+        ],
+        "highlight": "Since 4 December"
+      },
+      "source": "Source: The Hans India, 4 Dec 2026"
+    },
+    {
+      "heading": "When your bank resets your rate",
+      "body": "For a home loan with a floating rate",
+      "narration": "Not the same day. A floating-rate loan changes when your bank resets its rate.",
+      "facts": [
+        2,
+        3,
+        4
+      ],
+      "visual": {
+        "type": "chain",
+        "steps": [
+          "The Reserve Bank raises its rate",
+          "Your bank resets your loan's rate",
+          "Your EMI is worked out again"
+        ]
+      },
+      "source": "Source: ETV Bharat, 5 Dec 2026; The Hans India, 4 Dec 2026"
+    },
+    {
+      "heading": "What it looks like each month",
+      "body": "₹50 lakh, 20 years left, from 8% to 8.5%",
+      "narration": "On ₹50 lakh, one example goes from about ₹41,822 a month to ₹43,391.",
+      "facts": [
+        5,
+        6,
+        7
+      ],
+      "visual": {
+        "type": "bars",
+        "unit": "₹",
+        "bars": [
+          {
+            "label": "EMI at 8%",
+            "value": 41822
+          },
+          {
+            "label": "EMI at 8.5%",
+            "value": 43391
+          }
+        ],
+        "highlight": "EMI at 8.5%"
+      },
+      "source": "Source: ETV Bharat, 5 Dec 2026"
+    },
+    {
+      "heading": "Or the same EMI, for more months",
+      "body": "The same rise, paid over more months",
+      "narration": "Or the EMI stays, and the loan runs longer. Do you know when yours resets?",
+      "facts": [
+        8,
+        3
+      ],
+      "visual": {
+        "type": "points",
+        "items": [
+          "A higher EMI each month",
+          "Or the same EMI for longer"
+        ]
+      },
+      "source": "Source: ETV Bharat, 5 Dec 2026"
+    }
+  ],
+  "kind": "macro",
+  "topic": "When a rate rise reaches your home loan EMI",
+  "term": "When a rate rise reaches your home loan EMI",
+  "brand": "Intel Invest",
+  "under": "Global money, seen from India",
+  "made_on": "2026-12-30",
+  "facts": [
+    {
+      "id": 1,
+      "claim": "The Reserve Bank raised the repo rate from 5.5% to 6% on 4 December 2026.",
+      "quote": "The repo rate has been raised by 0.50 percentage points to 6.00% from its prior level of 5.50%",
+      "publisher": "The Hans India",
+      "url": "https://www.thehansindia.com/business/market-compass/rbi-repo-rate-hike-how-will-it-impact-your-home-loan-emis-and-savings-1148374",
+      "date": "2026-12-04",
+      "official": false,
+      "fresh": false,
+      "ref": "hike"
+    },
+    {
+      "id": 2,
+      "claim": "Banks raise the rates on their loans after the Reserve Bank does, not instantly.",
+      "quote": "Although not instantly, banks can choose to begin to increase the rates that they charge for loans",
+      "publisher": "The Hans India",
+      "url": "https://www.thehansindia.com/business/market-compass/rbi-repo-rate-hike-how-will-it-impact-your-home-loan-emis-and-savings-1148374",
+      "date": "2026-12-04",
+      "official": false,
+      "fresh": false,
+      "ref": "later"
+    },
+    {
+      "id": 3,
+      "claim": "What borrowers feel depends on how quickly banks pass on the rise and when loan rates are reset.",
+      "quote": "how quickly banks pass on the higher rates and when loan rates are reset",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "reset"
+    },
+    {
+      "id": 4,
+      "claim": "The rise matters most for floating-rate loans linked to an external benchmark.",
+      "quote": "People who opted for floating-rate loans linked to external benchmarks will be particularly impacted",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "floating"
+    },
+    {
+      "id": 5,
+      "claim": "The example is a home loan of ₹50 lakh at 8% with 20 years left.",
+      "quote": "an outstanding loan of Rs 50 lakh at an annual interest rate of 8%, with 20 years left for repayment",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "loan"
+    },
+    {
+      "id": 6,
+      "claim": "Before the rise, the EMI on that loan is around ₹41,822 a month.",
+      "quote": "the monthly installment would be around Rs 41,822",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "before"
+    },
+    {
+      "id": 7,
+      "claim": "If the loan rate goes up to 8.5%, the EMI goes to ₹43,391.",
+      "quote": "If the lending rate is hiked to 8.50%, the EMI would jump to Rs 43,391",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "after"
+    },
+    {
+      "id": 8,
+      "claim": "If borrowers keep the EMI unchanged, the loan runs longer.",
+      "quote": "or their loan tenure extends if they choose to keep EMIs unchanged",
+      "publisher": "ETV Bharat",
+      "url": "https://www.etvbharat.com/en/business/home-loan-emi-calculator-how-much-more-will-you-pay-after-rbis-repo-rate-hike-enn26120501622",
+      "date": "2026-12-05",
+      "official": false,
+      "fresh": false,
+      "ref": "longer"
+    }
+  ],
+  "data": {
+    "figures": {
+      "us10y": [
+        [
+          "2026-09-23",
+          5.11
+        ],
+        [
+          "2026-09-24",
+          5.18
+        ],
+        [
+          "2026-09-25",
+          5.17
+        ],
+        [
+          "2026-09-28",
+          5.24
+        ],
+        [
+          "2026-09-29",
+          5.26
+        ],
+        [
+          "2026-09-30",
+          5.29
+        ],
+        [
+          "2026-10-01",
+          5.24
+        ],
+        [
+          "2026-10-02",
+          5.28
+        ],
+        [
+          "2026-10-05",
+          5.31
+        ],
+        [
+          "2026-10-06",
+          5.27
+        ],
+        [
+          "2026-10-07",
+          5.28
+        ],
+        [
+          "2026-10-08",
+          5.22
+        ],
+        [
+          "2026-10-09",
+          5.24
+        ],
+        [
+          "2026-10-13",
+          5.21
+        ],
+        [
+          "2026-10-14",
+          5.19
+        ],
+        [
+          "2026-10-15",
+          5.1
+        ],
+        [
+          "2026-10-16",
+          5.09
+        ],
+        [
+          "2026-10-19",
+          5.15
+        ],
+        [
+          "2026-10-20",
+          5.12
+        ],
+        [
+          "2026-10-21",
+          5.13
+        ],
+        [
+          "2026-10-22",
+          4.96
+        ],
+        [
+          "2026-10-23",
+          5.0
+        ],
+        [
+          "2026-10-26",
+          5.0
+        ],
+        [
+          "2026-10-27",
+          4.99
+        ],
+        [
+          "2026-10-28",
+          5.05
+        ],
+        [
+          "2026-10-29",
+          4.98
+        ],
+        [
+          "2026-10-30",
+          4.94
+        ],
+        [
+          "2026-11-02",
+          4.91
+        ],
+        [
+          "2026-11-03",
+          4.95
+        ],
+        [
+          "2026-11-04",
+          4.9
+        ],
+        [
+          "2026-11-05",
+          4.84
+        ],
+        [
+          "2026-11-06",
+          4.86
+        ],
+        [
+          "2026-11-09",
+          4.88
+        ],
+        [
+          "2026-11-10",
+          4.98
+        ],
+        [
+          "2026-11-12",
+          5.1
+        ],
+        [
+          "2026-11-13",
+          5.15
+        ],
+        [
+          "2026-11-16",
+          5.12
+        ],
+        [
+          "2026-11-17",
+          5.1
+        ],
+        [
+          "2026-11-18",
+          5.07
+        ],
+        [
+          "2026-11-19",
+          5.04
+        ],
+        [
+          "2026-11-20",
+          4.92
+        ],
+        [
+          "2026-11-23",
+          4.92
+        ],
+        [
+          "2026-11-24",
+          4.91
+        ],
+        [
+          "2026-11-25",
+          4.85
+        ],
+        [
+          "2026-11-27",
+          4.94
+        ],
+        [
+          "2026-11-30",
+          4.93
+        ],
+        [
+          "2026-12-01",
+          5.06
+        ],
+        [
+          "2026-12-02",
+          5.07
+        ],
+        [
+          "2026-12-03",
+          5.08
+        ],
+        [
+          "2026-12-04",
+          5.01
+        ],
+        [
+          "2026-12-07",
+          5.01
+        ],
+        [
+          "2026-12-08",
+          5.01
+        ],
+        [
+          "2026-12-09",
+          4.92
+        ],
+        [
+          "2026-12-10",
+          4.93
+        ],
+        [
+          "2026-12-11",
+          4.88
+        ],
+        [
+          "2026-12-14",
+          4.86
+        ],
+        [
+          "2026-12-15",
+          4.84
+        ],
+        [
+          "2026-12-16",
+          4.9
+        ],
+        [
+          "2026-12-17",
+          4.99
+        ],
+        [
+          "2026-12-18",
+          4.98
+        ],
+        [
+          "2026-12-21",
+          5.02
+        ],
+        [
+          "2026-12-22",
+          5.02
+        ],
+        [
+          "2026-12-23",
+          5.03
+        ],
+        [
+          "2026-12-24",
+          5.04
+        ],
+        [
+          "2026-12-28",
+          5.04
+        ],
+        [
+          "2026-12-29",
+          5.07
+        ]
+      ],
+      "us2y": [
+        [
+          "2026-09-23",
+          4.85
+        ],
+        [
+          "2026-09-24",
+          4.87
+        ],
+        [
+          "2026-09-25",
+          4.81
+        ],
+        [
+          "2026-09-28",
+          4.92
+        ],
+        [
+          "2026-09-29",
+          4.89
+        ],
+        [
+          "2026-09-30",
+          4.88
+        ],
+        [
+          "2026-10-01",
+          4.78
+        ],
+        [
+          "2026-10-02",
+          4.83
+        ],
+        [
+          "2026-10-05",
+          4.84
+        ],
+        [
+          "2026-10-06",
+          4.79
+        ],
+        [
+          "2026-10-07",
+          4.77
+        ],
+        [
+          "2026-10-08",
+          4.75
+        ],
+        [
+          "2026-10-09",
+          4.8
+        ],
+        [
+          "2026-10-13",
+          4.79
+        ],
+        [
+          "2026-10-14",
+          4.82
+        ],
+        [
+          "2026-10-15",
+          4.77
+        ],
+        [
+          "2026-10-16",
+          4.74
+        ],
+        [
+          "2026-10-19",
+          4.77
+        ],
+        [
+          "2026-10-20",
+          4.79
+        ],
+        [
+          "2026-10-21",
+          4.81
+        ],
+        [
+          "2026-10-22",
+          4.65
+        ],
+        [
+          "2026-10-23",
+          4.69
+        ],
+        [
+          "2026-10-26",
+          4.68
+        ],
+        [
+          "2026-10-27",
+          4.7
+        ],
+        [
+          "2026-10-28",
+          4.67
+        ],
+        [
+          "2026-10-29",
+          4.61
+        ],
+        [
+          "2026-10-30",
+          4.56
+        ],
+        [
+          "2026-11-02",
+          4.59
+        ],
+        [
+          "2026-11-03",
+          4.61
+        ],
+        [
+          "2026-11-04",
+          4.58
+        ],
+        [
+          "2026-11-05",
+          4.46
+        ],
+        [
+          "2026-11-06",
+          4.51
+        ],
+        [
+          "2026-11-09",
+          4.56
+        ],
+        [
+          "2026-11-10",
+          4.73
+        ],
+        [
+          "2026-11-12",
+          4.86
+        ],
+        [
+          "2026-11-13",
+          4.88
+        ],
+        [
+          "2026-11-16",
+          4.83
+        ],
+        [
+          "2026-11-17",
+          4.8
+        ],
+        [
+          "2026-11-18",
+          4.8
+        ],
+        [
+          "2026-11-19",
+          4.76
+        ],
+        [
+          "2026-11-20",
+          4.63
+        ],
+        [
+          "2026-11-23",
+          4.63
+        ],
+        [
+          "2026-11-24",
+          4.63
+        ],
+        [
+          "2026-11-25",
+          4.61
+        ],
+        [
+          "2026-11-27",
+          4.69
+        ],
+        [
+          "2026-11-30",
+          4.74
+        ],
+        [
+          "2026-12-01",
+          4.84
+        ],
+        [
+          "2026-12-02",
+          4.86
+        ],
+        [
+          "2026-12-03",
+          4.86
+        ],
+        [
+          "2026-12-04",
+          4.79
+        ],
+        [
+          "2026-12-07",
+          4.79
+        ],
+        [
+          "2026-12-08",
+          4.83
+        ],
+        [
+          "2026-12-09",
+          4.78
+        ],
+        [
+          "2026-12-10",
+          4.78
+        ],
+        [
+          "2026-12-11",
+          4.74
+        ],
+        [
+          "2026-12-14",
+          4.72
+        ],
+        [
+          "2026-12-15",
+          4.67
+        ],
+        [
+          "2026-12-16",
+          4.71
+        ],
+        [
+          "2026-12-17",
+          4.81
+        ],
+        [
+          "2026-12-18",
+          4.81
+        ],
+        [
+          "2026-12-21",
+          4.86
+        ],
+        [
+          "2026-12-22",
+          4.85
+        ],
+        [
+          "2026-12-23",
+          4.86
+        ],
+        [
+          "2026-12-24",
+          4.85
+        ],
+        [
+          "2026-12-28",
+          4.85
+        ],
+        [
+          "2026-12-29",
+          4.85
+        ]
+      ],
+      "us30y": [
+        [
+          "2026-09-23",
+          5.4
+        ],
+        [
+          "2026-09-24",
+          5.47
+        ],
+        [
+          "2026-09-25",
+          5.49
+        ],
+        [
+          "2026-09-28",
+          5.56
+        ],
+        [
+          "2026-09-29",
+          5.59
+        ],
+        [
+          "2026-09-30",
+          5.64
+        ],
+        [
+          "2026-10-01",
+          5.61
+        ],
+        [
+          "2026-10-02",
+          5.63
+        ],
+        [
+          "2026-10-05",
+          5.66
+        ],
+        [
+          "2026-10-06",
+          5.64
+        ],
+        [
+          "2026-10-07",
+          5.67
+        ],
+        [
+          "2026-10-08",
+          5.6
+        ],
+        [
+          "2026-10-09",
+          5.6
+        ],
+        [
+          "2026-10-13",
+          5.56
+        ],
+        [
+          "2026-10-14",
+          5.52
+        ],
+        [
+          "2026-10-15",
+          5.43
+        ],
+        [
+          "2026-10-16",
+          5.43
+        ],
+        [
+          "2026-10-19",
+          5.48
+        ],
+        [
+          "2026-10-20",
+          5.42
+        ],
+        [
+          "2026-10-21",
+          5.42
+        ],
+        [
+          "2026-10-22",
+          5.29
+        ],
+        [
+          "2026-10-23",
+          5.33
+        ],
+        [
+          "2026-10-26",
+          5.31
+        ],
+        [
+          "2026-10-27",
+          5.3
+        ],
+        [
+          "2026-10-28",
+          5.37
+        ],
+        [
+          "2026-10-29",
+          5.32
+        ],
+        [
+          "2026-10-30",
+          5.31
+        ],
+        [
+          "2026-11-02",
+          5.28
+        ],
+        [
+          "2026-11-03",
+          5.32
+        ],
+        [
+          "2026-11-04",
+          5.28
+        ],
+        [
+          "2026-11-05",
+          5.25
+        ],
+        [
+          "2026-11-06",
+          5.26
+        ],
+        [
+          "2026-11-09",
+          5.26
+        ],
+        [
+          "2026-11-10",
+          5.35
+        ],
+        [
+          "2026-11-12",
+          5.43
+        ],
+        [
+          "2026-11-13",
+          5.47
+        ],
+        [
+          "2026-11-16",
+          5.46
+        ],
+        [
+          "2026-11-17",
+          5.46
+        ],
+        [
+          "2026-11-18",
+          5.41
+        ],
+        [
+          "2026-11-19",
+          5.4
+        ],
+        [
+          "2026-11-20",
+          5.31
+        ],
+        [
+          "2026-11-23",
+          5.29
+        ],
+        [
+          "2026-11-24",
+          5.3
+        ],
+        [
+          "2026-11-25",
+          5.24
+        ],
+        [
+          "2026-11-27",
+          5.33
+        ],
+        [
+          "2026-11-30",
+          5.31
+        ],
+        [
+          "2026-12-01",
+          5.41
+        ],
+        [
+          "2026-12-02",
+          5.42
+        ],
+        [
+          "2026-12-03",
+          5.42
+        ],
+        [
+          "2026-12-04",
+          5.37
+        ],
+        [
+          "2026-12-07",
+          5.37
+        ],
+        [
+          "2026-12-08",
+          5.38
+        ],
+        [
+          "2026-12-09",
+          5.31
+        ],
+        [
+          "2026-12-10",
+          5.3
+        ],
+        [
+          "2026-12-11",
+          5.26
+        ],
+        [
+          "2026-12-14",
+          5.24
+        ],
+        [
+          "2026-12-15",
+          5.24
+        ],
+        [
+          "2026-12-16",
+          5.3
+        ],
+        [
+          "2026-12-17",
+          5.38
+        ],
+        [
+          "2026-12-18",
+          5.37
+        ],
+        [
+          "2026-12-21",
+          5.41
+        ],
+        [
+          "2026-12-22",
+          5.41
+        ],
+        [
+          "2026-12-23",
+          5.42
+        ],
+        [
+          "2026-12-24",
+          5.43
+        ],
+        [
+          "2026-12-28",
+          5.44
+        ],
+        [
+          "2026-12-29",
+          5.46
+        ]
+      ],
+      "rupee": [
+        [
+          "2026-09-21",
+          95.81
+        ],
+        [
+          "2026-09-22",
+          95.59
+        ],
+        [
+          "2026-09-23",
+          95.74
+        ],
+        [
+          "2026-09-24",
+          95.96
+        ],
+        [
+          "2026-09-25",
+          95.81
+        ],
+        [
+          "2026-09-28",
+          95.98
+        ],
+        [
+          "2026-09-29",
+          95.98
+        ],
+        [
+          "2026-09-30",
+          95.83
+        ],
+        [
+          "2026-10-01",
+          96.32
+        ],
+        [
+          "2026-10-02",
+          96.31
+        ],
+        [
+          "2026-10-05",
+          96.29
+        ],
+        [
+          "2026-10-06",
+          96.42
+        ],
+        [
+          "2026-10-07",
+          96.76
+        ],
+        [
+          "2026-10-08",
+          96.78
+        ],
+        [
+          "2026-10-09",
+          96.73
+        ],
+        [
+          "2026-10-13",
+          95.28
+        ],
+        [
+          "2026-10-14",
+          95.15
+        ],
+        [
+          "2026-10-15",
+          95.06
+        ],
+        [
+          "2026-10-16",
+          94.96
+        ],
+        [
+          "2026-10-19",
+          94.93
+        ],
+        [
+          "2026-10-20",
+          94.91
+        ],
+        [
+          "2026-10-21",
+          94.46
+        ],
+        [
+          "2026-10-22",
+          94.82
+        ],
+        [
+          "2026-10-23",
+          94.94
+        ],
+        [
+          "2026-10-26",
+          95.19
+        ],
+        [
+          "2026-10-27",
+          95.12
+        ],
+        [
+          "2026-10-28",
+          95.22
+        ],
+        [
+          "2026-10-29",
+          95.26
+        ],
+        [
+          "2026-10-30",
+          94.94
+        ],
+        [
+          "2026-11-02",
+          94.9
+        ],
+        [
+          "2026-11-03",
+          94.74
+        ],
+        [
+          "2026-11-04",
+          94.64
+        ],
+        [
+          "2026-11-05",
+          94.48
+        ],
+        [
+          "2026-11-06",
+          93.91
+        ],
+        [
+          "2026-11-09",
+          93.93
+        ],
+        [
+          "2026-11-10",
+          93.93
+        ],
+        [
+          "2026-11-12",
+          94.04
+        ],
+        [
+          "2026-11-13",
+          94.24
+        ],
+        [
+          "2026-11-16",
+          93.92
+        ],
+        [
+          "2026-11-17",
+          93.47
+        ],
+        [
+          "2026-11-18",
+          93.47
+        ],
+        [
+          "2026-11-19",
+          93.29
+        ],
+        [
+          "2026-11-20",
+          92.67
+        ],
+        [
+          "2026-11-23",
+          92.91
+        ],
+        [
+          "2026-11-24",
+          92.91
+        ],
+        [
+          "2026-11-25",
+          92.23
+        ],
+        [
+          "2026-11-27",
+          92.99
+        ],
+        [
+          "2026-11-30",
+          92.3
+        ],
+        [
+          "2026-12-01",
+          92.5
+        ],
+        [
+          "2026-12-02",
+          92.98
+        ],
+        [
+          "2026-12-03",
+          92.87
+        ],
+        [
+          "2026-12-04",
+          92.97
+        ],
+        [
+          "2026-12-07",
+          92.73
+        ],
+        [
+          "2026-12-08",
+          92.54
+        ],
+        [
+          "2026-12-09",
+          92.44
+        ],
+        [
+          "2026-12-10",
+          92.67
+        ],
+        [
+          "2026-12-11",
+          92.33
+        ],
+        [
+          "2026-12-14",
+          92.18
+        ],
+        [
+          "2026-12-15",
+          91.99
+        ],
+        [
+          "2026-12-16",
+          92.09
+        ],
+        [
+          "2026-12-17",
+          92.29
+        ],
+        [
+          "2026-12-18",
+          92.31
+        ],
+        [
+          "2026-12-21",
+          92.37
+        ],
+        [
+          "2026-12-22",
+          92.76
+        ],
+        [
+          "2026-12-23",
+          92.85
+        ],
+        [
+          "2026-12-24",
+          92.84
+        ]
+      ],
+      "dollar": [
+        [
+          "2026-09-21",
+          119.4014
+        ],
+        [
+          "2026-09-22",
+          119.5933
+        ],
+        [
+          "2026-09-23",
+          120.1169
+        ],
+        [
+          "2026-09-24",
+          120.5521
+        ],
+        [
+          "2026-09-25",
+          120.33
+        ],
+        [
+          "2026-09-28",
+          120.6958
+        ],
+        [
+          "2026-09-29",
+          121.0296
+        ],
+        [
+          "2026-09-30",
+          120.9693
+        ],
+        [
+          "2026-10-01",
+          121.7882
+        ],
+        [
+          "2026-10-02",
+          121.3848
+        ],
+        [
+          "2026-10-05",
+          121.2708
+        ],
+        [
+          "2026-10-06",
+          120.8976
+        ],
+        [
+          "2026-10-07",
+          121.2558
+        ],
+        [
+          "2026-10-08",
+          121.4469
+        ],
+        [
+          "2026-10-09",
+          121.6023
+        ],
+        [
+          "2026-10-13",
+          121.4433
+        ],
+        [
+          "2026-10-14",
+          122.0037
+        ],
+        [
+          "2026-10-15",
+          121.5693
+        ],
+        [
+          "2026-10-16",
+          121.4048
+        ],
+        [
+          "2026-10-19",
+          121.3248
+        ],
+        [
+          "2026-10-20",
+          121.116
+        ],
+        [
+          "2026-10-21",
+          121.3422
+        ],
+        [
+          "2026-10-22",
+          121.3531
+        ],
+        [
+          "2026-10-23",
+          121.3202
+        ],
+        [
+          "2026-10-26",
+          121.6042
+        ],
+        [
+          "2026-10-27",
+          121.6622
+        ],
+        [
+          "2026-10-28",
+          121.8491
+        ],
+        [
+          "2026-10-29",
+          121.7361
+        ],
+        [
+          "2026-10-30",
+          121.6656
+        ],
+        [
+          "2026-11-02",
+          121.3702
+        ],
+        [
+          "2026-11-03",
+          121.8084
+        ],
+        [
+          "2026-11-04",
+          121.3983
+        ],
+        [
+          "2026-11-05",
+          121.5061
+        ],
+        [
+          "2026-11-06",
+          121.8803
+        ],
+        [
+          "2026-11-09",
+          121.6623
+        ],
+        [
+          "2026-11-10",
+          122.1143
+        ],
+        [
+          "2026-11-12",
+          122.5433
+        ],
+        [
+          "2026-11-13",
+          122.6503
+        ],
+        [
+          "2026-11-16",
+          122.8617
+        ],
+        [
+          "2026-11-17",
+          122.6097
+        ],
+        [
+          "2026-11-18",
+          123.1376
+        ],
+        [
+          "2026-11-19",
+          123.5253
+        ],
+        [
+          "2026-11-20",
+          123.5978
+        ],
+        [
+          "2026-11-23",
+          124.0404
+        ],
+        [
+          "2026-11-24",
+          123.9998
+        ],
+        [
+          "2026-11-25",
+          124.1034
+        ],
+        [
+          "2026-11-27",
+          123.9881
+        ],
+        [
+          "2026-11-30",
+          124.3334
+        ],
+        [
+          "2026-12-01",
+          124.3031
+        ],
+        [
+          "2026-12-02",
+          124.4114
+        ],
+        [
+          "2026-12-03",
+          124.6154
+        ],
+        [
+          "2026-12-04",
+          124.5892
+        ],
+        [
+          "2026-12-07",
+          124.5827
+        ],
+        [
+          "2026-12-08",
+          124.7366
+        ],
+        [
+          "2026-12-09",
+          124.5577
+        ],
+        [
+          "2026-12-10",
+          125.2032
+        ],
+        [
+          "2026-12-11",
+          125.1602
+        ],
+        [
+          "2026-12-14",
+          125.5745
+        ],
+        [
+          "2026-12-15",
+          125.573
+        ],
+        [
+          "2026-12-16",
+          126.1337
+        ],
+        [
+          "2026-12-17",
+          125.7824
+        ],
+        [
+          "2026-12-18",
+          125.8799
+        ],
+        [
+          "2026-12-21",
+          125.6953
+        ],
+        [
+          "2026-12-22",
+          125.6654
+        ],
+        [
+          "2026-12-23",
+          125.7082
+        ],
+        [
+          "2026-12-24",
+          125.3748
+        ]
+      ]
+    },
+    "flow": [
+      {
+        "name": "Large US technology companies",
+        "week": "unclear",
+        "month": "in",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Chinese shares",
+        "week": "in",
+        "month": "unclear",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Euro area shares",
+        "week": "in",
+        "month": "unclear",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Emerging-market shares",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Long-term US government bonds",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": true
+      },
+      {
+        "name": "Riskier US company bonds",
+        "week": "in",
+        "month": "in",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Crude oil",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Taiwanese shares",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Brazilian shares",
+        "week": "unclear",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Indian shares",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "US dollar",
+        "week": "in",
+        "month": "in",
+        "date": "2026-12-29",
+        "confirmed": false
+      },
+      {
+        "name": "Gold",
+        "week": "out",
+        "month": "out",
+        "date": "2026-12-29",
+        "confirmed": false
+      }
+    ],
+    "edition": "question"
+  },
+  "caption_text": "On 4 December, the Reserve Bank raised the repo rate from 5.5% to 6%. A home loan with a floating rate doesn't change that same day. It depends on how quickly the bank passes the rise on, and when it resets your loan's rate. In one worked example, a loan of ₹50 lakh with 20 years left goes from 8% to 8.5%, and the EMI rises from about ₹41,822 to ₹43,391. Or the borrower keeps the EMI unchanged, and the loan runs longer. Do you know when yours resets?",
+  "caption": "The Reserve Bank raised its rate. When does your EMI change?\n\nOn 4 December, the Reserve Bank raised the repo rate from 5.5% to 6%. A home loan with a floating rate doesn't change that same day. It depends on how quickly the bank passes the rise on, and when it resets your loan's rate. In one worked example, a loan of ₹50 lakh with 20 years left goes from 8% to 8.5%, and the EMI rises from about ₹41,822 to ₹43,391. Or the borrower keeps the EMI unchanged, and the loan runs longer. Do you know when yours resets?\n\nSources: ETV Bharat (5 Dec 2026), The Hans India (4 Dec 2026).\n\nFor information and education only. This is not investment advice, or a recommendation to buy, sell or hold any security. This channel is not registered with SEBI as an investment adviser or research analyst. Figures can be revised. Please speak to a SEBI-registered adviser before you make an investment decision. Script and voice are AI-assisted.\n\n#economy #globalmarkets #moneyflow",
+  "edition": "question",
+  "good_days": 14,
+  "second_check": true,
+  "tune": false
+}
