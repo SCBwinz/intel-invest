@@ -9,7 +9,6 @@ import datetime as dt
 import math
 import re
 import subprocess
-import wave
 from functools import lru_cache
 from pathlib import Path
 
@@ -474,28 +473,6 @@ class Reel:
 
 # ---------- Sound and film ----------
 
-def bed(seconds, cuts, path):
-    """A quiet plucked pattern under the voice and a soft tick at each new scene, made here from sine waves."""
-    rate = 48000; n = int(seconds * rate); out = np.zeros(n + rate * 2)
-    chords = [(196., 246.94, 293.66, 369.99), (164.81, 196., 246.94, 293.66), (220., 261.63, 329.63, 392.), (146.83, 220., 261.63, 369.99)]
-
-    def pluck(at, freq, gain, decay):
-        t = np.arange(int(rate * 1.4)) / rate
-        note = (np.sin(2 * np.pi * freq * t) + .35 * np.sin(4 * np.pi * freq * t) + .12 * np.sin(6 * np.pi * freq * t)) * np.exp(-t * decay) * np.minimum(1, t * 220)
-        i = int(at * rate)
-        if i < n: out[i:i + len(note)] += gain * note[:len(out) - i]
-    k, at = 0, .2
-    while at < seconds - .6:
-        chord = chords[int(at // 4.8) % 4]
-        pluck(at, chord[(0, 2, 1, 3, 2, 1, 3, 2)[k % 8]], .5 if k % 8 else .8, 4.5)
-        if k % 8 == 0: pluck(at, chord[0] / 2, .8, 1.8)
-        k += 1; at += .6
-    for c in cuts[1:-1]: pluck(c, 1318.5, .5, 14)
-    out = out[:n] * np.minimum(1, np.minimum(np.arange(n) / rate / .8, (n - np.arange(n)) / rate / 1.5)) * .035
-    with wave.open(str(path), 'wb') as f:
-        f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate); f.writeframes((np.clip(out, -1, 1) * 32767).astype('<i2').tobytes())
-
-
 def animate(d, audio, out, seconds):
     """Render the Reel to out (an .mp4) with the narration in audio. Returns the Reel, for its cover."""
     words, how = word_times(audio, d['scenes'], seconds)
@@ -503,7 +480,7 @@ def animate(d, audio, out, seconds):
     n = len(d['scenes'])
     cuts = scene_cuts(words, d['scenes'], seconds) or [seconds * i / n for i in range(n + 1)]
     reel, groups = Reel(d, cuts), caption_groups(words)
-    silent, music = Path(out).with_name('silent.mp4'), Path(out).with_name('bed.wav')
+    silent = Path(out).with_name('silent.mp4')
     enc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
                             '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', str(silent)], stdin=subprocess.PIPE)
     g = 0
@@ -515,9 +492,8 @@ def animate(d, audio, out, seconds):
         enc.stdin.write(reel.frame(t, scene, words, group, bool(words) and t >= words[-1]['end'] + .3).tobytes())
     enc.stdin.close()
     if enc.wait() != 0: raise RuntimeError('Video encoding failed')
-    bed(seconds, cuts, music)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(silent), '-i', str(audio), '-i', str(music), '-filter_complex',
-                    '[1:a][2:a]amix=inputs=2:duration=first:normalize=0[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac',
+    # The voice alone: Instagram adds a song under it when the Reel is posted (music.py), and two tunes must not play together.
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(silent), '-i', str(audio), '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac',
                     '-b:a', '160k', '-ar', '48000', '-shortest', '-movflags', '+faststart', str(out)], check=True)
-    silent.unlink(); music.unlink()
+    silent.unlink()
     return reel

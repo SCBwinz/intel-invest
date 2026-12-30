@@ -60,6 +60,9 @@ jobs:
       ENABLE_YOUTUBE: ${{ vars.ENABLE_YOUTUBE }}
       YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
       IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+      MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
+      MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
+      IG_MUSIC: ${{ vars.IG_MUSIC }}
       POST_HASHTAGS: ${{ inputs.hashtags }}
       APPROVED_SHA256: ${{ inputs.sha256 }}
     steps:

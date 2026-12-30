@@ -37,6 +37,12 @@ A question Reel answers one everyday money question in 20 to 30 seconds, and its
 
 Give each fact a `ref`, a short name, and list facts in a scene by that name. Add `"dated": true` to a fact that goes out of date in days. A page that shows no date of its own is marked with the day it was read.
 
+## The song under the voice
+
+A draft holds the voice alone. When it is posted, Instagram adds a soft international instrumental under it at 30 of 100, with the voice at 100, and names the song on the Reel (`music.py`, from AI Lingo). So a draft is heard without its song, and YouTube never gets one. Only songs whose title says they have no singing are used, never a regional one, never one of the last twelve, and none whose title is about money, trading, a holiday or prayer. If no song is found or Instagram refuses it, the Reel goes up once without one. A video that still has the quiet tune of older drafts (its `script.json` lacks `"tune": false`) gets no song, so that two never play together.
+
+Repository variables, all optional: `MUSIC_VOLUME` (0 to 100), `MUSIC_QUERY` (your own search in place of the listed styles) and `IG_MUSIC` (`off` posts without songs).
+
 ## Settings
 
 - Name on the videos, hashtags, voice, topics and feeds: `channel.yml`. The rules on wording, and the disclaimer: `rules.py`.

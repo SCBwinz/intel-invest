@@ -101,7 +101,7 @@ def stops_dead(x):
 
 
 def last_sound(audio):
-    """When the voice falls silent for good, in seconds. The quiet music under it stays well below this level."""
+    """When the voice falls silent for good, in seconds. Drafts made before 31 December 2026 have a quiet tune, which stays well below this level."""
     db = levels(load(audio))
     return (np.nonzero(db > np.percentile(db, 75) - 22)[0][-1] + 1) / 50
 

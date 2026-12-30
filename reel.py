@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 import requests
 import yaml
 
-import money, news, rules, sums, trends, turns
+import money, music, news, rules, sums, trends, turns
 from news import Closed, clean, figures
 
 OUT = Path('output'); OUT.mkdir(exist_ok=True)
@@ -982,7 +982,7 @@ def tts(text, path, least=20):
 
 def check_film(video, text, voice):
     """The finished video, not only the voice: every word must be in it, with a quiet moment after the last one.
-    Where the voice ends is read from the voice alone, because a note of the music can be louder than the check allows for."""
+    Where the voice ends is read from the voice alone, before the video's own compression."""
     import align, listen
     problem, how = listen.check(video, text, align.sphinx(video, text.split()))
     if problem: raise RuntimeError(f'The finished video does not carry the whole voice: {one_line(problem, 160)}.')
@@ -1050,7 +1050,7 @@ def render(d, audio=None):
     return video
 
 
-# ---------- Publishing (from AI Lingo, without music) ----------
+# ---------- Publishing (from AI Lingo) ----------
 
 def persist(state):
     STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False) + '\n')
@@ -1115,6 +1115,16 @@ def reconcile(state, t):
     raise RuntimeError('An earlier Instagram post is uncertain. Check Instagram, then clear "pending" in state.json.')
 
 
+def song_for(state, d, t, ig):
+    """A song for Instagram to add under the voice, or None. It never stops a post."""
+    if d.get('tune') is not False: print('No song: this video already has a quiet tune of its own.'); return None
+    try: found = music.pick(graph, t, ig, state['published'])
+    except Exception as e: found = {'none': type(e).__name__}
+    if 'none' in found: print('No song:', one_line(found['none'], 160)); return None
+    print('Song:', one_line(music.describe(found), 160))
+    return found
+
+
 def publish_instagram(state, d, video):
     t = require('IG_ACCESS_TOKEN'); ig = require('IG_USER_ID')
     reconcile(state, t)
@@ -1140,31 +1150,44 @@ def publish_instagram(state, d, video):
         except (RuntimeError, KeyError, ValueError) as e:
             print('Cover not uploaded; Instagram will use the first frame:', one_line(e, 120))
 
-    def container(with_cover):
+    song = song_for(state, d, t, ig)
+
+    def container(with_cover, with_song):
         # The voice is AI-made, so the post carries Instagram's AI info label.
         params = {'media_type': 'REELS', 'video_url': upload['secure_url'], 'caption': d['caption'], 'share_to_feed': 'true', 'is_ai_generated': 'true'}
         if with_cover and cover_url: params['cover_url'] = cover_url
+        if with_song: params['audio_configuration'] = music.configuration(song)
         return graph('POST', ig + '/media', t, params)['id']
-    try:
-        cid = container(True)
-    except RuntimeError as e:
-        if not cover_url: cleanup(pid, cover_id); raise
-        print('Instagram did not take the cover; trying without:', one_line(e, 120))
-        try: cid = container(False)
-        except RuntimeError: cleanup(pid, cover_id); raise
-    for _ in range(36):
-        status = graph('GET', cid, t, {'fields': 'status_code'}).get('status_code')
-        if status == 'FINISHED': break
-        if status in ('ERROR', 'EXPIRED'):
-            cleanup(pid, cover_id); raise RuntimeError('Instagram could not process the video.')
-        time.sleep(10)
-    else:
+
+    def processed(cid):
+        for _ in range(36):
+            status = graph('GET', cid, t, {'fields': 'status_code'}).get('status_code')
+            if status == 'FINISHED': return True
+            if status in ('ERROR', 'EXPIRED'): return False
+            time.sleep(10)
         cleanup(pid, cover_id); raise RuntimeError('Instagram processing timed out; nothing was posted.')
+    # The song goes first, then the cover, if Instagram won't take them: neither may stop the post. Nothing is on the account until
+    # media_publish below, which runs once.
+    tries = [(c, s) for c, s in (((True, True), (True, False), (False, False)) if cover_url else ((False, True), (False, False))) if song or not s]
+    for n, (with_cover, with_song) in enumerate(tries):
+        try: cid = container(with_cover, with_song); break
+        except RuntimeError as e:
+            if n == len(tries) - 1: cleanup(pid, cover_id); raise
+            print(f'Instagram did not take the {"song" if with_song else "cover"}; trying without:', one_line(e, 120))
+    if not processed(cid):
+        if not with_song: cleanup(pid, cover_id); raise RuntimeError('Instagram could not process the video.')
+        print('Instagram could not process the video with the song; trying once more without it.')
+        with_song = False
+        try: cid = container(with_cover, False)
+        except RuntimeError: cleanup(pid, cover_id); raise
+        if not processed(cid): cleanup(pid, cover_id); raise RuntimeError('Instagram could not process the video.')
+    if with_song: record['music'] = song
     state['pending'] = {'container': cid, 'record': record, 'cloud_id': pid, 'cover_id': cover_id}; persist(state)
     result = graph('POST', ig + '/media_publish', t, {'creation_id': cid})
     record['media_id'] = result['id']; state['published'].append(record); state['pending'] = None; persist(state)
     cleanup(pid, cover_id)
-    print('Published Instagram Reel:', record['media_id'])
+    print('Published Instagram Reel:', record['media_id'], ('with ' + one_line(music.describe(song), 160)) if with_song else 'without a song')
+    if with_song: print('::notice::Song on this Reel: ' + one_line(music.describe(song), 160))
 
 
 def publish_youtube(state, d, video):
@@ -1243,6 +1266,7 @@ def main():
             output('made', 'false')
             print(f'::notice::No Reel this time: {one_line(e, 160)}.')
             return
+        d['tune'] = False   # the video holds the voice alone, so Instagram may add a song when it is posted
         (OUT / 'script.json').write_text(json.dumps(d, indent=2, ensure_ascii=False))
         (OUT / 'caption.txt').write_text(d['caption']); (OUT / 'sources.md').write_text(sources_page(d))
         render(d)

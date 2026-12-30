@@ -1,8 +1,8 @@
 """The checks that stand between a page and a Reel. Run: python -m unittest discover tests"""
-import copy, datetime as dt, sys, unittest
+import copy, datetime as dt, json, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import money, news, reel, rules, sums, trends, turns
+import money, music, news, reel, rules, sums, trends, turns
 
 D = dt.date
 POINTS = [(D(2026, 12, 14), 4.86), (D(2026, 12, 15), 4.84), (D(2026, 12, 16), 4.90), (D(2026, 12, 17), 4.99), (D(2026, 12, 18), 4.98), (D(2026, 12, 21), 5.02), (D(2026, 12, 22), 5.02), (D(2026, 12, 23), 5.03)]
@@ -176,11 +176,11 @@ class Listening(unittest.TestCase):
         self.assertTrue(self.said(self.SCRIPT.replace('advice.', 'advi'), abrupt=True)); self.assertTrue(self.said(self.SCRIPT.replace('not investment advice.', '')))
         self.assertTrue(self.said(self.SCRIPT.replace('Foreign investors sold Indian shares on Tuesday. ', ''))); self.assertTrue(self.said('', abrupt=True, there=False))
 
-    def test_a_film_is_timed_from_the_voice_and_not_from_the_music(self):
+    def test_a_film_is_timed_from_the_voice_alone(self):
         import align, listen
         keep = listen.check, listen.last_sound, align.sphinx, reel.duration
         listen.check, align.sphinx = (lambda *a: ('', '')), (lambda *a: [])
-        listen.last_sound = lambda a: 28.2 if a == 'voice.wav' else 29.1   # a note of the music at 29.1
+        listen.last_sound = lambda a: 28.2 if a == 'voice.wav' else 29.1   # the film's own compression can leave a sound at 29.1
         try:
             reel.duration = lambda a: 30.46
             reel.check_film('reel.mp4', self.SCRIPT, 'voice.wav')
@@ -210,6 +210,59 @@ class Publishing(unittest.TestCase):
             (reel.OUT / 'reel.mp4').write_bytes(b'another')
             with self.assertRaises(RuntimeError): reel.reviewed()
         finally: reel.OUT = keep; os.environ.clear(); os.environ.update(env)
+
+
+class Song(unittest.TestCase):
+    """Instagram adds a calm song without singing, and a song never stops a post or doubles it."""
+    A, B = ({'audio_id': str(n) * 9, 'title': name, 'display_artist': 'Somebody', 'duration_in_ms': 150000, 'download_url': None} for n, name in ((1, 'Steady (Instrumental)'), (2, 'Peaceful Piano')))
+
+    def chosen(self, rows, published=(), hear=lambda u: None):
+        return music.pick(lambda *a: {'data': rows}, 't', '1', list(published), hear=hear, log=lambda x: None)
+
+    def test_which_songs_fit(self):
+        t = lambda title, artist='Somebody', ms=150000: {'title': title, 'display_artist': artist, 'duration_in_ms': ms}
+        for x in ('Steady (Instrumental)', 'Café Noir (Instrumental)', 'Soft Murmurs'): self.assertTrue(music.fits(t(x)), x)
+        for x in ('Money Rain (Instrumental)', 'Raag Yaman', 'Tum (From "A Film")', 'दिल', 'Christmas Lofi', 'Glow (feat. Ann)', 'Bitcoin Beat'): self.assertFalse(music.fits(t(x)), x)
+        self.assertFalse(music.fits(t('Loop', ms=12000))); self.assertFalse(music.instrumental(t('Feeling Good')))
+
+    def test_the_pick(self):
+        self.assertEqual(self.chosen([self.A, self.B])['audio_id'], '1' * 9)
+        self.assertEqual(self.chosen([self.A, self.B], [{'music': {'audio_id': '1' * 9}}])['audio_id'], '2' * 9)       # no repeats
+        self.assertIn('none', self.chosen([{**self.A, 'title': 'Feeling Good'}]))                                        # it may be sung
+        self.assertEqual(self.chosen([{**self.A, 'download_url': 'quiet'}, self.B], hear=lambda u: (-90., -20.) if u else None)['audio_id'], '2' * 9)
+        def refuse(*a): raise RuntimeError('HTTP 400 from graph.facebook.com')
+        self.assertIn('refused', music.pick(refuse, 't', '1', [], log=lambda x: None)['none'])
+        self.assertEqual(json.loads(music.configuration({'audio_id': '7'})), {'audio_id': '7', 'audio_volume': 30, 'video_volume': 100})
+
+    def post(self, d, refuse=lambda p: False, broken=lambda p: False):
+        """publish_instagram with a pretend Instagram: the container requests it got, how often it published, and what was recorded."""
+        import os, tempfile
+        folder = Path(tempfile.mkdtemp()); (folder / 'reel.mp4').write_bytes(b'v'); (folder / 'cover.jpg').write_bytes(b'c')
+        asks, out, state, env = [], [], {'published': [], 'pending': None}, dict(os.environ)
+        def graph(method, path, t, params=None):
+            if path == 'ig_audio': return {'data': [self.A]}
+            if path.endswith('/media_publish'): out.append(params); return {'id': '55'}
+            if method == 'POST':
+                asks.append(params)
+                if refuse(params): raise RuntimeError('HTTP 400 from graph.facebook.com')
+                return {'id': str(len(asks) - 1)}
+            return {'status_code': 'ERROR' if broken(asks[int(path)]) else 'FINISHED'} if path.isdigit() and int(path) < len(asks) else {'username': 'x'}
+        keep = reel.graph, reel.cloud, reel.persist, turns.plan
+        reel.graph, reel.cloud, reel.persist, turns.plan = graph, (lambda *a, **k: {'secure_url': 'https://res.example/x'}), (lambda s: None), (lambda sha=None: None)
+        os.environ.update(IG_ACCESS_TOKEN='t', IG_USER_ID='99')
+        try: reel.publish_instagram(state, d, folder / 'reel.mp4')
+        finally: reel.graph, reel.cloud, reel.persist, turns.plan = keep; os.environ.clear(); os.environ.update(env)
+        self.assertEqual(len(out), 1); self.assertIsNone(state['pending'])
+        return asks, state['published'][0]
+
+    def test_posting_with_and_without_a_song(self):
+        old = {'caption': 'c', 'story': 's', 'topic': 's', 'made_on': '2026-12-31'}; new = {**old, 'tune': False}
+        has = lambda p: 'audio_configuration' in p
+        asks, record = self.post(new); self.assertEqual([has(p) for p in asks], [True]); self.assertEqual(record['music']['title'], 'Steady (Instrumental)')
+        asks, record = self.post(old); self.assertEqual([has(p) for p in asks], [False]); self.assertNotIn('music', record)   # it has a tune of its own
+        asks, record = self.post(new, refuse=has); self.assertEqual([has(p) for p in asks], [True, False]); self.assertNotIn('music', record); self.assertIn('cover_url', asks[-1])
+        asks, record = self.post(new, broken=has); self.assertEqual([has(p) for p in asks], [True, False]); self.assertNotIn('music', record)
+        asks, record = self.post(new, refuse=lambda p: 'cover_url' in p); self.assertEqual(len(asks), 3); self.assertNotIn('cover_url', asks[-1])
 
 
 class Checker(unittest.TestCase):

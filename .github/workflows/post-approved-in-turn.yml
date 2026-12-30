@@ -30,6 +30,9 @@ jobs:
     env:
       ENABLE_PUBLISH: ${{ vars.ENABLE_PUBLISH }}
       IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+      MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
+      MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
+      IG_MUSIC: ${{ vars.IG_MUSIC }}
     steps:
       - uses: actions/checkout@v4
         with:
