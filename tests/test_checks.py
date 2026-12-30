@@ -289,6 +289,13 @@ class Checker(unittest.TestCase):
         finally: reel.ask_json = ask
         self.assertNotIn('SPARE', asked[0]); self.assertIn('SPARE', asked[1])
 
+    def test_only_a_spare_waits_for_the_second_model(self):
+        ask = reel.ask_json
+        def none_left(*a): raise reel.LimitReached('used up')
+        reel.ask_json = none_left
+        try: self.assertEqual(reel.second_model(FACTS, good()), ([], False)); self.assertTrue(reel.second_model(FACTS, good(), True)[0])
+        finally: reel.ask_json = ask
+
 
 class SecondAI(unittest.TestCase):
     """OpenRouter steps in when Gemini has no free requests left or stays busy, and only with a key."""

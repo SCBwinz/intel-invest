@@ -853,6 +853,7 @@ def second_model(facts, draft, spare=False):
         passed, issues = verdict(facts, draft, spare)
         return ([] if passed else issues or ['the second model did not pass it and gave no reason']), True
     except LimitReached:
+        if spare: return ['the second model has no free requests left to read this spare, and a spare can wait for another day'], False
         print('::warning::The second model has no free requests left today, so only the code checks ran. Read the script against sources.md.')
         return [], False
 
@@ -913,7 +914,6 @@ def given(brought):
     if not found: found, checked = second_model(facts, draft, bool(data.get('spare')))
     for x in found: print(f'::warning::Script not used: {one_line(x, 220)}')
     if found: raise NoNews('the script brought here did not pass the checks')
-    if data.get('spare') and not checked: raise NoNews('the second model could not read this spare today, and a spare can wait for another day')
     d = finish(draft, facts, data); d['second_check'] = checked
     for s in d['scenes']: print('  ', one_line(s['narration'], 260))
     return d
