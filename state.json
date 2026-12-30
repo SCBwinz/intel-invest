@@ -28,7 +28,19 @@
       "media_id": "18182720761483211"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "18225990094347754",
+    "record": {
+      "video_sha256": "1cb2e57461e44b59ff673f19cfd127e0c4db3903ea5f1685aec2fb49f6e980a9",
+      "date": "2026-12-30",
+      "kind": "macro",
+      "story": "Who decides what a dollar costs in rupees?",
+      "topic": "Who decides what a dollar costs in rupees?",
+      "made_on": "2026-12-26"
+    },
+    "cloud_id": "intel-invest/2026-12-30-1798621894",
+    "cover_id": "intel-invest/2026-12-30-1798621894-cover"
+  },
   "youtube": [],
   "youtube_pending": null
 }
