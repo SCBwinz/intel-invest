@@ -10,8 +10,7 @@ import datetime as dt, json, os, re, shutil, subprocess, tempfile, unicodedata
 RECENT = 12      # the songs of this many last Reels are not used again
 VOLUME = 30      # of 100; the voice stays at 100, as the owner chose for AI Lingo
 # Calm styles that suit a market news voice, the calmest first. Songs come from searches, not from the trending list, because for an
-# Indian account that list is mostly regional music. Instagram offered this account about sixteen fitting songs when these were tried
-# on 30 December 2026.
+# Indian account that list is mostly regional music.
 CALM = ['soft piano instrumental', 'ambient instrumental', 'calm acoustic instrumental', 'cinematic ambient instrumental',
         'lofi instrumental', 'corporate background instrumental']
 MORE = ['chill electronic instrumental', 'soft synth instrumental', 'jazz lounge instrumental', 'chillhop instrumental']
@@ -50,30 +49,35 @@ def instrumental(track):
     return bool(re.search(r'\binstrumental\b|\bno vocals?\b|\bpiano\b', str(track.get('title') or ''), re.I))
 
 
-def loudness(url):
-    """(the first 1.5 seconds, the first 30) in dB, or None when the preview can't be heard."""
+def listen(url):
+    """What the song's own preview sounds like, or None when it can't be heard: how loud its first 1.5 seconds and its first 40 are, in
+    dB, and how hard its beats hit (the strongest jumps in its spectrum; singing and drums both raise it)."""
     ffmpeg = shutil.which('ffmpeg')
     if not ffmpeg or not re.fullmatch(r'https://[\w.-]+/\S+', str(url or '')): return None
     try:
-        import requests
+        import numpy as np, requests
         with tempfile.TemporaryDirectory() as folder, requests.get(url, stream=True, timeout=20) as r:
             if r.status_code != 200: return None
             path, size = os.path.join(folder, 'preview'), 0
             with open(path, 'wb') as f:
                 for part in r.iter_content(65536):
                     f.write(part); size += len(part)
-                    if size > 8_000_000: break
-            out = []
-            for length in ('1.5', '30'):
-                said = subprocess.run([ffmpeg, '-hide_banner', '-nostats', '-t', length, '-i', path, '-vn', '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True, timeout=60).stderr
-                m = re.search(r'mean_volume:\s*(-?[\d.]+|-inf) dB', said)
-                if not m: return None
-                out.append(-120. if m[1] == '-inf' else float(m[1]))
-            return tuple(out)
+                    if size > 12_000_000: break
+            raw = subprocess.run([ffmpeg, '-v', 'error', '-t', '40', '-i', path, '-ac', '1', '-ar', '22050', '-f', 's16le', '-'], capture_output=True, timeout=60).stdout
+        x = np.frombuffer(raw, np.int16) / 32768
+        if len(x) < 22050 * 10: return None
+        db = lambda y: float(20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-6))
+        spectrum = np.log1p(100 * np.array([np.abs(np.fft.rfft(x[i:i + 1024] * np.hanning(1024))) for i in range(0, len(x) - 1024, 512)]))
+        jumps = np.maximum(0, np.diff(spectrum, axis=0)).mean(1)
+        return {'start': db(x[:33075]), 'whole': db(x), 'beat': float(np.percentile(jumps, 95))}
     except Exception: return None
 
 
-def late(levels): return levels is not None and (levels[0] < -45 or levels[0] < levels[1] - 14)   # calm songs start softly; only a nearly silent start is skipped
+def soft(track, heard):
+    """Calm enough for a news voice and still heard at 30 of 100. The limits come from listening to 60 songs this account was offered on
+    30 December 2026. A song that can't be heard first is used only when its title says it has no singing."""
+    if heard is None: return instrumental(track)
+    return heard['beat'] <= .45 and heard['whole'] >= -26 and heard['start'] >= max(-45, heard['whole'] - 14)
 
 
 def searches():
@@ -85,11 +89,11 @@ def searches():
     return CALM[turn:] + CALM[:turn] + MORE
 
 
-def pick(graph, token, account, published, hear=loudness, log=print):
+def pick(graph, token, account, published, hear=listen, log=print):
     """{'audio_id', 'title', 'artist'} for a song not used lately, or {'none': why}. graph is reel.graph."""
     if os.getenv('IG_MUSIC', 'on').strip().lower() in ('off', 'false', 'no', '0'): return {'none': 'music is switched off (IG_MUSIC)'}
     used = {str((p.get('music') or {}).get('audio_id')) for p in published[-RECENT:]}
-    found, seen, refused, unfit, quiet = [], set(), [], 0, 0
+    seen, refused, unfit, loud, heard = set(), [], 0, 0, 0
     asked = searches()
     for search in asked:
         try: data = graph('GET', 'ig_audio', token, {'audio_type': 'music', 'user_id': account, 'search_query': search})
@@ -101,14 +105,14 @@ def pick(graph, token, account, published, hear=loudness, log=print):
             song = str(t.get('audio_id') or t.get('id') or '')
             if not re.fullmatch(r'\d{5,30}', song) or song in used or song in seen: continue
             seen.add(song)
-            if not (fits(t) and instrumental(t)): unfit += 1; continue
-            found.append((song, t))
-    if not found: return {'none': f'the song search was refused ({refused[0]})' if len(refused) == len(asked) else f'no song fits ({unfit} left out)'}
-    for song, t in found[:10]:
-        if late(hear(t.get('download_url'))): quiet += 1; continue
-        log(f'Songs left out: {unfit} that don\'t fit, {quiet} with a silent start')
-        return {'audio_id': song, 'title': clean(t.get('title'), 80) or 'Untitled', 'artist': clean(t.get('display_artist'), 60)}
-    return {'none': f'every song that fits starts in silence ({quiet})'}
+            if not fits(t): unfit += 1; continue
+            if heard >= 25: continue
+            heard += 1
+            if not soft(t, hear(t.get('download_url'))): loud += 1; continue
+            log(f"Songs left out: {unfit} that don't fit, {loud} too lively, too quiet or perhaps sung")
+            return {'audio_id': song, 'title': clean(t.get('title'), 80) or 'Untitled', 'artist': clean(t.get('display_artist'), 60)}
+    if len(refused) == len(asked): return {'none': f'the song search was refused ({refused[0]})'}
+    return {'none': f'no song fits ({unfit} by name, {loud} by sound)'}
 
 
 def configuration(song): return json.dumps({'audio_id': song['audio_id'], 'audio_volume': volume(), 'video_volume': 100})
