@@ -37,7 +37,19 @@
       "media_id": "18171742483426574"
     }
   ],
-  "pending": null,
+  "pending": {
+    "container": "18226015738347754",
+    "record": {
+      "video_sha256": "1de77aaf8cff9f3ddcbbee3ca1b7ce9cd11df31252368481a34f98ecf382e1dd",
+      "date": "2026-12-30",
+      "kind": "macro",
+      "story": "Why petrol isn’t cheaper when crude falls",
+      "topic": "Why petrol isn’t cheaper when crude falls",
+      "made_on": "2026-12-28"
+    },
+    "cloud_id": "intel-invest/2026-12-30-1798641062",
+    "cover_id": "intel-invest/2026-12-30-1798641062-cover"
+  },
   "youtube": [],
   "youtube_pending": null
 }
