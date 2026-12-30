@@ -7,7 +7,7 @@ https://developers.facebook.com/docs/instagram-platform/content-publishing/audio
 """
 import datetime as dt, json, os, re, shutil, subprocess, tempfile, unicodedata
 
-RECENT = 12      # the songs of this many last Reels are not used again
+RECENT = 10      # the songs of this many last Reels are not used again
 VOLUME = 30      # of 100; the voice stays at 100, as the owner chose for AI Lingo
 # Calm styles that suit a market news voice, the calmest first. Songs come from searches, not from the trending list, because for an
 # Indian account that list is mostly regional music.
@@ -106,7 +106,7 @@ def pick(graph, token, account, published, hear=listen, log=print):
             if not re.fullmatch(r'\d{5,30}', song) or song in used or song in seen: continue
             seen.add(song)
             if not fits(t): unfit += 1; continue
-            if heard >= 25: continue
+            if heard >= 40: continue
             heard += 1
             if not soft(t, hear(t.get('download_url'))): loud += 1; continue
             log(f"Songs left out: {unfit} that don't fit, {loud} too lively, too quiet or perhaps sung")
