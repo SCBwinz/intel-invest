@@ -143,10 +143,14 @@ def gemini(model, body):
     return c[0]['content']['parts']
 
 
+def spare_models():
+    return [m.strip() for m in (os.getenv('OPENROUTER_MODELS') or 'nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/free').split(',') if m.strip()]
+
+
 def openrouter(prompt, role):
     """A spare for days when Gemini's free requests are used up: runs only where an OPENROUTER_API_KEY secret is set. The checker
     asks a different model from the writer."""
-    models = [m.strip() for m in (os.getenv('OPENROUTER_MODELS') or 'nvidia/nemotron-3-ultra-550b-a55b:free,openrouter/free').split(',') if m.strip()]
+    models = spare_models()
     if role == 'checker': models = models[::-1]
     for model in models:
         try:
