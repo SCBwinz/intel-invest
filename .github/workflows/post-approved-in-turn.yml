@@ -2,17 +2,19 @@ name: Post approved Reels in turn
 
 # Posts the exact videos listed in approved.json, which the channel's owner has watched and said yes to: each one once, not before
 # its time, at most two a day and three hours apart. Each run posts at most one. If anything is off it puts posting on hold (see
-# turns.py) until someone has looked. It looks by itself only on the evening of 31 December, for the one Reel that the owner said yes
-# to for that evening. Timed runs come back only with their yes; otherwise it is started by hand.
+# turns.py) until someone has looked. It is started by hand: timed runs come back only with the owner's yes to a Reel for that time.
+# An approved spare goes up only from a run that asks for one, on a day with no other Reel.
 on:
-  schedule:
-    - cron: '7,37 14-17 31 12 *'   # 7:37 PM to 11:07 PM India time, 31 December
   workflow_dispatch:
     inputs:
       check:
         description: Only check the sources and the account for the Reels still to go, and post nothing
         type: boolean
         default: false
+      spare:
+        description: On a day with no other Reel, post an approved spare - next, or the run ID of one
+        type: string
+        default: ''
 
 concurrency:
   group: intel-invest-reel
@@ -33,6 +35,7 @@ jobs:
       MUSIC_VOLUME: ${{ vars.MUSIC_VOLUME }}
       MUSIC_QUERY: ${{ vars.MUSIC_QUERY }}
       IG_MUSIC: ${{ vars.IG_MUSIC }}
+      SPARE: ${{ inputs.spare }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +51,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: |
           git fetch -q --depth 1 origin approved
-          for r in $(jq -r '.reels[].run_id | select(test("^[0-9]+$"))' approved.json); do
+          for r in $(jq -r '(.reels + (.spares // []))[].run_id | select(test("^[0-9]+$"))' approved.json); do
             mkdir -p "waiting/$r"; for f in reel.mp4 caption.txt script.json; do git show "FETCH_HEAD:approved/$r/$f" > "waiting/$r/$f"; done
           done
           python turns.py check

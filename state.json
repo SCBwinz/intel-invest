@@ -57,7 +57,11 @@
         "title": "Intoku (Giving In Secret)",
         "artist": "Ross Lara"
       },
-      "media_id": "18250643323316721"
+      "media_id": "18250643323316721",
+      "shape": {
+        "format": "versus",
+        "first": "bars"
+      }
     }
   ],
   "pending": null,

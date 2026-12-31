@@ -89,18 +89,23 @@ def searches():
     return CALM[turn:] + CALM[:turn] + MORE
 
 
+def search(graph, token, account, words):
+    """The songs Instagram offers this account for these words. It adds nothing to anything."""
+    data = graph('GET', 'ig_audio', token, {'audio_type': 'music', 'user_id': account, 'search_query': words})
+    rows = (data.get('audio') or data.get('data') or []) if isinstance(data, dict) else []
+    return [t for t in rows if isinstance(t, dict)] if isinstance(rows, list) else []
+
+
 def pick(graph, token, account, published, hear=listen, log=print):
     """{'audio_id', 'title', 'artist'} for a song not used lately, or {'none': why}. graph is reel.graph."""
     if os.getenv('IG_MUSIC', 'on').strip().lower() in ('off', 'false', 'no', '0'): return {'none': 'music is switched off (IG_MUSIC)'}
     used = {str((p.get('music') or {}).get('audio_id')) for p in published[-RECENT:]}
     seen, refused, unfit, loud, heard = set(), [], 0, 0, 0
     asked = searches()
-    for search in asked:
-        try: data = graph('GET', 'ig_audio', token, {'audio_type': 'music', 'user_id': account, 'search_query': search})
+    for words in asked:
+        try: rows = search(graph, token, account, words)
         except (RuntimeError, ValueError) as e: refused.append(clean(e, 90)); continue
-        rows = (data.get('audio') or data.get('data') or []) if isinstance(data, dict) else []
-        rows = [t for t in rows if isinstance(t, dict)] if isinstance(rows, list) else []
-        log(f'Songs for {search}: {len(rows)}, such as ' + '; '.join(clean(t.get('title'), 40) + ' by ' + clean(t.get('display_artist'), 25) for t in rows[:3]))
+        log(f'Songs for {words}: {len(rows)}, such as ' + '; '.join(clean(t.get('title'), 40) + ' by ' + clean(t.get('display_artist'), 25) for t in rows[:3]))
         for t in rows:
             song = str(t.get('audio_id') or t.get('id') or '')
             if not re.fullmatch(r'\d{5,30}', song) or song in used or song in seen: continue

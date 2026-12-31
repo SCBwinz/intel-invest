@@ -1,18 +1,22 @@
 # Checks each service this channel uses, without printing any secret.
-# Adapted from the AI Lingo repository. Run it from the Actions tab after adding secrets.
+# Adapted from the AI Lingo repository. Run it from the Actions tab after adding secrets. It also runs by itself on Monday mornings,
+# to find a dead key before a Reel needs it: a red run means that something needs a person. It makes nothing and posts nothing.
 name: Check service connections
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'   # Monday, 9:53 AM India time, or some hours later: GitHub's timed runs often start late
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   check:
     # Only people with write access can start a manual run. (AI Lingo also checked the repo owner, which never matches in an organization.)
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 6
     steps:
       - name: Check Gemini API key
         env:
@@ -251,3 +255,23 @@ jobs:
             exit 1
           fi
           echo "::notice::YouTube sign-in works and has a channel."
+
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+      - uses: actions/setup-python@v5
+        if: ${{ !cancelled() }}
+        with:
+          python-version: '3.12'
+      - name: Check the AI models, the spare AI and the song search
+        if: ${{ !cancelled() }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_WRITERS: ${{ vars.GEMINI_WRITERS }}
+          GEMINI_CHECKERS: ${{ vars.GEMINI_CHECKERS }}
+          TTS_MODEL: ${{ vars.TTS_MODEL }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODELS: ${{ vars.OPENROUTER_MODELS }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+        run: pip install -q -r requirements.txt && python scripts/check_keys.py

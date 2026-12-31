@@ -390,8 +390,9 @@ class Reel:
         a = ImageDraw.Draw(still)
         a.text((70, 126), self.d['brand'], font=font(50, 800), fill=CREAM, anchor='la')
         a.text((70, 184), self.d['under'], font=font(33, 600), fill=GOLD, anchor='la')
-        made = dt.date.fromisoformat(self.d['made_on'])
-        a.text((1010, 138), f'{made.day} {made:%b %Y}', font=font(32, 600), fill=SAGE, anchor='ra')
+        if not self.d.get('spare'):   # a spare may wait for weeks, and each source line has its own date
+            made = dt.date.fromisoformat(self.d['made_on'])
+            a.text((1010, 138), f'{made.day} {made:%b %Y}', font=font(32, 600), fill=SAGE, anchor='ra')
         if small_line: a.text((70, 1588), rules.ON_SCREEN, font=font(31, 600), fill=SAGE, anchor='la')
         b = ImageDraw.Draw(moving)
         head = self.d.get('caption_hook') if cover else s['heading']

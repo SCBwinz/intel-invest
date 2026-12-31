@@ -282,6 +282,78 @@ class Checker(unittest.TestCase):
         self.assertFalse(verdict({'lines': [line] * 13 + [{**line, 'supported': False}], 'pass': True, 'issues': []}))
         self.assertFalse(verdict({'lines': [], 'pass': True, 'issues': []})); self.assertFalse(verdict('yes'))
 
+    def test_a_spare_is_also_read_for_what_may_go_out_of_date(self):
+        ask, asked = reel.ask_json, []
+        reel.ask_json = lambda prompt, role: asked.append(prompt) or 'no'
+        try: reel.verdict(FACTS, good()); reel.verdict(FACTS, good(), True)
+        finally: reel.ask_json = ask
+        self.assertNotIn('SPARE', asked[0]); self.assertIn('SPARE', asked[1])
+
+    def test_only_a_spare_waits_for_the_second_model(self):
+        ask = reel.ask_json
+        def none_left(*a): raise reel.LimitReached('used up')
+        reel.ask_json = none_left
+        try: self.assertEqual(reel.second_model(FACTS, good()), ([], False)); self.assertTrue(reel.second_model(FACTS, good(), True)[0])
+        finally: reel.ask_json = ask
+
+
+class SecondAI(unittest.TestCase):
+    """OpenRouter steps in when Gemini has no free requests left or stays busy, and only with a key."""
+
+    def ask(self, trouble, key, role='writer'):
+        import contextlib, io, os
+        from unittest import mock
+        def refuse(model, body): raise RuntimeError(trouble)
+        class Reply:
+            def json(self): return {'choices': [{'message': {'content': 'Here it is: {"a": 1}'}}]}
+        asked = []
+        with mock.patch.object(reel, 'gemini', refuse), mock.patch.object(reel, 'SPENT', set()), mock.patch.object(reel.time, 'sleep', lambda s: None), contextlib.redirect_stdout(io.StringIO()), \
+             mock.patch.object(reel, 'safe_request', lambda method, url, **k: asked.append(k['json']['model']) or Reply()), mock.patch.dict(os.environ, {'OPENROUTER_API_KEY': key, 'OPENROUTER_MODELS': 'a/b:free,c/d:free'}):
+            return reel.ask_json('x', role), asked
+
+    def test_it_steps_in(self):
+        spent, busy = 'HTTP 429 from x; code 429; limit GenerateRequestsPerDayPerProject', 'HTTP 503 from x; code 503'
+        self.assertEqual(self.ask(spent, 'k'), ({'a': 1}, ['a/b:free'])); self.assertEqual(self.ask(busy, 'k', 'checker'), ({'a': 1}, ['c/d:free']))   # another model reads what the first one wrote
+        with self.assertRaises(reel.LimitReached): self.ask(spent, '')
+        with self.assertRaisesRegex(RuntimeError, 'stayed busy'): self.ask(busy, '')
+        with self.assertRaises(reel.LimitReached): self.ask(spent, 'k', 'sorter')
+
+
+class Keys(unittest.TestCase):
+    """The weekly check fails when something needs a person, and only warns when a way round is left."""
+
+    def run_part(self, part, replies, env):
+        import os
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
+        import check_keys
+        class Reply:
+            def __init__(self, x): self.x = x
+            def json(self): return self.x
+        def ask(method, url, **k):
+            self.assertEqual(method, 'GET'); reply = next(v for piece, v in replies.items() if piece in url)
+            if isinstance(reply, Exception): raise reply
+            return Reply(reply)
+        with mock.patch.dict(os.environ, env), mock.patch.object(reel, 'safe_request', ask): return getattr(check_keys, part)()
+
+    def test_a_retired_model(self):
+        every = {m.strip() for names in reel.MODELS.values() for m in names.split(',')} | {'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'}
+        told = lambda names: self.run_part('writers', {'models': {'models': [{'name': 'models/' + n} for n in names]}}, {'GEMINI_API_KEY': 'x'})
+        self.assertEqual([x[0] for x in told(every)], ['notice']); self.assertEqual({x[0] for x in told(every - {'gemini-3.7-flash'})}, {'warning'})
+        self.assertIn(('error', 'Gemini no longer lists for the voice: gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts.'), told({x for x in every if 'tts' not in x}))
+
+    def test_the_spare_ai(self):
+        self.assertIn('No spare AI yet', self.run_part('spare_ai', {}, {'OPENROUTER_API_KEY': ''})[0][1])
+        env = {'OPENROUTER_API_KEY': 'x', 'OPENROUTER_MODELS': 'a/b:free,c/d:free'}
+        told = lambda *ids: self.run_part('spare_ai', {'v1/key': {}, 'v1/models': {'data': [{'id': i} for i in ids]}}, env)[0][0]
+        self.assertEqual((told('a/b:free', 'c/d:free'), told('a/b:free'), told()), ('notice', 'warning', 'error'))
+        with self.assertRaisesRegex(RuntimeError, '401'): self.run_part('spare_ai', {'v1/key': RuntimeError('HTTP 401 from openrouter.ai; code 401')}, env)
+
+    def test_the_song_search_only_warns(self):
+        env = {'IG_ACCESS_TOKEN': 'x', 'IG_USER_ID': '1'}
+        self.assertEqual(self.run_part('songs', {'ig_audio': {'audio': [{'title': 'a'}]}}, env)[0][0], 'notice')
+        self.assertEqual(self.run_part('songs', {'ig_audio': RuntimeError('HTTP 400')}, env)[0][0], 'warning')
+
 
 FED_PAGE = ('2026 Date | Increase | Decrease | Level (%) | // December 10 | 25 | 0 | 4.00-4.25 | // September 17 | 25 | 0 | 3.75-4.00 | // Back to year navigation '
             '2025 Date | Increase | Decrease | Level (%) | // December 11 | 0 | 25 | 3.50-3.75 | // October 30 | 0 | 25 | 3.75-4.00 | // September 18 | 0 | 25 | 4.00-4.25 | // Back to year navigation '
@@ -359,6 +431,39 @@ class Question(unittest.TestCase):
     def test_a_figure_no_sum_gives_is_refused(self):
         self.d['scenes'][2]['visual']['value'] = '18.5%'; self.assertIn('18.5', self.found())
 
+    def test_a_spare_keeps_for_weeks_and_holds_nothing_dated(self):
+        self.data['spare'] = True; self.assertEqual(self.found(), '')
+        out = reel.finish(self.d, self.facts, self.data); self.assertEqual((out['good_days'], out['spare']), (reel.SPARE_DAYS, True))
+        ago = lambda n: (news.today() - dt.timedelta(days=n)).isoformat()
+        reel.in_time({**out, 'made_on': ago(40)})
+        for old in ({**out, 'made_on': ago(46)}, {**out, 'made_on': ago(20), 'spare': False}, {**out, 'made_on': ago(20), 'edition': None}):
+            with self.assertRaisesRegex(RuntimeError, 'days old'): reel.in_time(old)
+        self.d['caption'] += ' The rate this month is the same.'; self.assertIn('"this month" ties a spare', self.found())
+        self.facts[2]['dated'] = True; self.assertIn("can't rest on a fact that goes out of date", self.found())
+
+    def test_formats_take_turns(self):
+        self.d['format'] = 'versus'; found = lambda before=None: ' '.join(reel.format_problems(self.d, before))
+        self.assertEqual(found(), ''); self.assertEqual(found({'format': 'how', 'first': 'chain'}), ''); self.assertEqual(found({'format': None, 'first': None}), '')
+        self.assertIn('same format ("versus")', found({'format': 'versus', 'first': 'number'})); self.assertIn('same first picture ("bars")', found({'format': 'number', 'first': 'bars'}))
+        self.assertEqual(reel.shape_of(reel.finish(self.d, self.facts, self.data)), {'format': 'versus', 'first': 'bars'})
+        self.d['format'] = 'how'; self.assertIn('must be "chain"', found()); self.d['format'] = 'poem'; self.assertIn('must be one of', found())
+
+    def test_the_reel_before_is_the_last_one_waiting_or_posted(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as f:
+            state, plan = Path(f) / 'state.json', Path(f) / 'approved.json'
+            with mock.patch.object(reel, 'STATE', state), mock.patch.object(turns, 'PLAN', plan):
+                self.assertIsNone(reel.shape_before())
+                state.write_text(json.dumps({'published': [{'video_sha256': 'a', 'shape': {'format': 'how'}}]})); self.assertEqual(reel.shape_before(), {'format': 'how'})
+                plan.write_text(json.dumps({'reels': [{'sha256': 'a'}, {'sha256': 'b', 'shape': {'format': 'myth'}}], 'spares': [{'sha256': 'c', 'shape': {'format': 'number'}}]})); self.assertEqual(reel.shape_before(), {'format': 'myth'})
+                plan.write_text(json.dumps({'reels': [{'sha256': 'a'}]})); self.assertEqual(reel.shape_before(), {'format': 'how'})
+
+    def test_words_that_tie_a_text_to_a_day(self):
+        when = D(2027, 1, 4)
+        for x in ('Rates are at 5% now', 'the latest figure', 'over the last three months', 'Currently banks charge', 'As of 2027', 'in 2026 it was 8%'): self.assertTrue(rules.tied(x, when), x)
+        for x in ('In 2022 the bank raised it', 'A new bond pays more than an old one', 'within three months of a change', 'You know the rate', 'the last instalment'): self.assertEqual(rules.tied(x, when), [], x)
+
     def test_the_sums_are_right(self):
         x = sums.flat_or_reducing(100000, 10, 3)
         self.assertEqual((x['flat_interest'], x['flat_monthly'], x['reducing_monthly'], x['true_rate']), (30000, 3611, 3227, 17.9))
@@ -420,6 +525,43 @@ class Turns(unittest.TestCase):
         self.assertIsNone(turn(self.at(29, 12), up)); self.assertEqual(turn(self.at(29, 18), up), '2')
         self.assertIsNone(turn(self.at(28, 20), {**state, 'held': {'why': 'x'}})); self.assertIsNone(turn(self.at(28, 20), {**state, 'pending': {'container': '9'}}))
 
+    def test_a_spare_only_when_asked_and_only_on_an_empty_day(self):
+        p = {**self.P, 'spares': [{'run_id': '7', 'sha256': 's', 'last_day': '2027-02-10'}, {'run_id': '8', 'sha256': 't', 'last_day': '2027-02-12'}]}
+        state = {'published': [{'video_sha256': 'a', 'date': '2026-12-28'}, {'video_sha256': 'b', 'date': '2026-12-29'}], 'pending': None}
+        turn = lambda when, spare='', s=state, p=p: (turns.due(p, s, when, spare) or {}).get('run_id')
+        self.assertIsNone(turn(self.at(30, 19))); self.assertEqual(turn(self.at(30, 19), 'next'), '7'); self.assertEqual(turn(self.at(30, 19), '8'), '8')
+        self.assertIsNone(turn(self.at(30, 19), '9')); self.assertIsNone(turn(self.at(30, 23, 30), 'next')); self.assertIsNone(turn(self.at(29, 19), 'next'))   # one went up that day
+        self.assertIsNone(turn(self.at(30, 19), 'next', {**state, 'held': {'why': 'x'}})); self.assertIsNone(turn(self.at(30, 19), 'next', {**state, 'pending': {'container': '9'}}))
+        self.assertIsNone(turn(dt.datetime(2027, 2, 13, 19, tzinfo=news.IST), 'next'))
+        one = {'published': state['published'][:1], 'pending': None}
+        self.assertIsNone(turn(self.at(29, 10), 'next', one)); self.assertEqual(turn(self.at(29, 14), 'next', one), '2')   # the day's own Reel comes first
+        self.assertEqual(turn(self.at(30, 19), 'next', {**state, 'set_aside': {'s': {'why': 'a source changed'}}}), '8')
+        self.assertIsNone(turn(self.at(30, 19), 'next', p=self.P)); self.assertEqual([r['run_id'] for r in turns.every(p)], ['1', '2', '7', '8'])
+
+    def run_post(self, d, page, sha='s'):
+        """turns.py post for one approved spare, with a page that says this. Returns (state afterwards, what was posted)."""
+        import contextlib, io, os, sys, tempfile
+        from pathlib import Path
+        from unittest import mock
+        state, posted = {'published': [], 'pending': None}, []
+        with tempfile.TemporaryDirectory() as f, contextlib.redirect_stdout(io.StringIO()):
+            (Path(f) / 'state.json').write_text(json.dumps(state)); (Path(f) / 'approved.json').write_text(json.dumps({**self.P, 'reels': [], 'spares': [{'run_id': '7', 'sha256': sha, 'last_day': '2099-01-01'}]}))
+            with mock.patch.object(turns, 'PLAN', Path(f) / 'approved.json'), mock.patch.object(reel, 'STATE', Path(f) / 'state.json'), mock.patch.object(reel, 'reviewed', lambda: d), \
+                 mock.patch.object(reel, 'persist', lambda s: (Path(f) / 'state.json').write_text(json.dumps(s))), mock.patch.object(reel, 'publish_instagram', lambda s, d, v: posted.append(d['story'])), \
+                 mock.patch.object(turns, 'sources_hold', lambda d, c, hold=turns.sources_hold: hold(d, {'publishers': [{'name': 'Example', 'domain': 'example.com'}]}, lambda i: {'text': page})), \
+                 mock.patch.object(turns, 'due', lambda p, s, now, spare='': (turns.every(p)[0] if spare and not turns.gone(s) else None)), \
+                 mock.patch.dict(os.environ, {'APPROVED_SHA256': sha, 'SPARE': 'next'}), mock.patch.object(sys, 'argv', ['turns.py', 'post']):
+                try: turns.main()
+                except SystemExit: pass
+            return json.loads((Path(f) / 'state.json').read_text()), posted
+
+    def test_a_changed_source_sets_only_that_reel_aside(self):
+        d = {'story': 'A spare', 'facts': [{'publisher': 'Example', 'url': 'https://example.com/a', 'quote': 'prices rose by three percent in May'}]}
+        state, posted = self.run_post(d, 'It said prices rose by three percent in May.')
+        self.assertEqual(posted, ['A spare']); self.assertNotIn('set_aside', state)
+        state, posted = self.run_post(d, 'Corrected: prices fell.')
+        self.assertEqual(posted, []); self.assertIn('s', state['set_aside']); self.assertNotIn('held', state)
+
     def test_room_on_the_account(self):
         state, now = {'published': [{'media_id': '5'}]}, self.at(29, 13)
         old = {'id': '1', 'timestamp': '2026-12-26T13:17:44+0000', 'caption': 'Three money trends'}
@@ -438,7 +580,8 @@ class Turns(unittest.TestCase):
         with self.assertRaises(turns.Wait): turns.sources_hold(d, channel, shut)
 
     def test_the_list_itself(self):
-        p = turns.plan(); self.assertEqual(len({r['sha256'] for r in p['reels']}), len(p['reels'])); self.assertLessEqual(p['a_day'], 2)
+        p = turns.plan(); every = turns.every(p); self.assertEqual(len({r['sha256'] for r in every}), len(every)); self.assertLessEqual(p['a_day'], 2)
+        for r in p.get('spares', []): self.assertRegex(r['sha256'], r'^[0-9a-f]{64}$'); self.assertRegex(r['run_id'], r'^\d+$'); dt.date.fromisoformat(r['last_day'])
         for r in p['reels']:
             self.assertRegex(r['sha256'], r'^[0-9a-f]{64}$'); self.assertRegex(r['run_id'], r'^\d+$')
             self.assertLessEqual(dt.datetime.fromisoformat(r['not_before']).date().isoformat(), r['last_day'])
