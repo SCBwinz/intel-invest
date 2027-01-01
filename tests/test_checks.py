@@ -189,6 +189,13 @@ class Listening(unittest.TestCase):
         finally: listen.check, listen.last_sound, align.sphinx, reel.duration = keep
 
 
+class Aligning(unittest.TestCase):
+    def test_dollars_come_after_the_billion(self):
+        import align
+        self.assertEqual(align.money_last([['over'], ['seven', 'hundred', 'dollars'], ['billion'], ['of', 'it']], ['over', '$700', 'billion?', 'of it']), [['over'], ['seven', 'hundred'], ['billion', 'dollars'], ['of', 'it']])
+        self.assertEqual(align.money_last([['five', 'dollars'], ['each']], ['$5', 'each']), [['five', 'dollars'], ['each']])
+
+
 class Drawing(unittest.TestCase):
     def test_long_figures_and_headings_fit_their_space(self):
         import draw

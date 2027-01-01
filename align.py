@@ -129,6 +129,13 @@ def mono16k(audio):
     return tmp
 
 
+def money_last(spoken, words):
+    """"$700 billion" is read "seven hundred billion dollars": the word "dollars" moves behind the billion."""
+    for i, w in enumerate(words[:-1]):
+        if '$' in w and spoken[i][-1:] == ['dollars'] and re.match(r'(?:thousand|lakh|crore|million|billion|trillion)\b', words[i + 1].lower()): spoken[i + 1] = spoken[i + 1] + [spoken[i].pop()]
+    return spoken
+
+
 def sphinx(audio, words):
     """Forced alignment of the narration with the voice. Returns [(start, end)] per word, or None."""
     try:
@@ -138,7 +145,7 @@ def sphinx(audio, words):
     try:
         decoder = Decoder(samprate=16000, bestpath=False, loglevel='FATAL')
         speller = Speller(decoder)
-        spoken = [speller.words(w) for w in words]
+        spoken = money_last([speller.words(w) for w in words], words)
         flat = [w for ws in spoken for w in ws]
         if len(flat) < max(3, len(words) // 2): return None
         decoder.set_align_text(' '.join(flat))
