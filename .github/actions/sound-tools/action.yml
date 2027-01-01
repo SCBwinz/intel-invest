@@ -10,7 +10,8 @@ runs:
           command -v ffmpeg >/dev/null && break
           sudo timeout -k 5 100 bash -c 'apt-get update -qq -o Acquire::http::Timeout=20 && apt-get install -y -qq --no-install-recommends -o Acquire::http::Timeout=20 ffmpeg' >/dev/null 2>&1 || echo "Try $try did not finish."
         done
-        command -v ffmpeg && command -v ffprobe
+        # Without these nothing can be drawn, so stop here, before any of the day's free AI requests is used.
+        command -v ffmpeg && command -v ffprobe || { echo "::error::ffmpeg could not be installed just now. Start this run again."; exit 1; }
         pip install -q -r requirements.txt
         pip install -q pocketsphinx==5.0.4 || echo "::warning::PocketSphinx was not installed; caption timing will be estimated."
         # The recogniser that listens to the voice: sherpa-onnx and Whisper tiny.en, from the project's own releases.
